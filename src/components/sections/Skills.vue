@@ -1,31 +1,80 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useI18n } from '../../composables/useI18n'
+import { onSpotlightMove, playTactileSound } from '../../composables/useTactile'
 
-const { t } = useI18n()
+const { t, lang } = useI18n()
 
 const visible = ref(false)
 const activeFilter = ref('ALL')
+const pillRef = ref(null)
+const tabRefs = ref({})
 let observer
+
+function setTabRef(key, el) {
+  if (el) tabRefs.value[key] = el
+}
+
+function movePill(animate = true) {
+  const pill = pillRef.value
+  const activeEl = tabRefs.value[activeFilter.value]
+  if (!pill || !activeEl) return
+
+  const left = activeEl.offsetLeft
+  const width = activeEl.offsetWidth
+
+  if (!animate) {
+    const prev = pill.style.transition
+    pill.style.transition = 'none'
+    pill.style.transform = `translateX(${left}px)`
+    pill.style.width = `${width}px`
+    void pill.offsetWidth
+    pill.style.transition = prev
+  } else {
+    pill.style.transform = `translateX(${left}px)`
+    pill.style.width = `${width}px`
+  }
+}
+
+function selectFilter(key) {
+  if (activeFilter.value === key) return
+  activeFilter.value = key
+  playTactileSound('click')
+}
+
+watch(activeFilter, () => {
+  nextTick(() => movePill(true))
+})
+
+watch(lang, () => {
+  nextTick(() => movePill(false))
+})
+
+function onResize() {
+  movePill(false)
+}
 
 onMounted(() => {
   const el = document.getElementById('skills')
-  if (!el) return
-
-  observer = new IntersectionObserver(
-    ([entry]) => {
-      if (entry.isIntersecting) {
-        visible.value = true
-        observer?.disconnect()
-      }
-    },
-    { threshold: 0.06 }
-  )
-  observer.observe(el)
+  if (el) {
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          visible.value = true
+          observer?.disconnect()
+        }
+      },
+      { threshold: 0.06 }
+    )
+    observer.observe(el)
+  }
+  window.addEventListener('resize', onResize, { passive: true })
+  requestAnimationFrame(() => movePill(false))
 })
 
 onUnmounted(() => {
   observer?.disconnect()
+  window.removeEventListener('resize', onResize)
 })
 
 const categories = [
@@ -47,10 +96,11 @@ const categories = [
   {
     id: '02',
     label: 'Backend & Database',
-    description: 'Server logic · Auth · Data management',
+    description: 'Server logic · Auth · Risk & Data',
     skills: [
+      { name: 'Rust / Axum', type: 'CORE' },
       { name: 'Node.js', type: 'PRACTICE' },
-      { name: 'REST APIs', type: 'PRACTICE' },
+      { name: 'REST & WebSocket (WSS)', type: 'CORE' },
       { name: 'SQL / MySQL / MariaDB', type: 'PRACTICE' },
       { name: 'MongoDB / Mongoose', type: 'PROJECT' },
       { name: 'Better Auth', type: 'PROJECT' },
@@ -59,12 +109,13 @@ const categories = [
   },
   {
     id: '03',
-    label: 'Frontend & Interactive UI',
-    description: 'Web apps · FiveM NUI · Canvas',
+    label: 'Frontend, NUI & Desktop',
+    description: 'Web apps · Tauri v2 · FiveM NUI',
     skills: [
       { name: 'JavaScript', type: 'PRACTICE' },
       { name: 'TypeScript', type: 'PROJECT' },
       { name: 'Svelte 5', type: 'CORE' },
+      { name: 'Tauri v2', type: 'CORE' },
       { name: 'Vue.js', type: 'PRACTICE' },
       { name: 'Next.js / React', type: 'PROJECT' },
       { name: 'HTML5 Canvas & Web Audio', type: 'PROJECT' },
@@ -135,9 +186,10 @@ function isHighlighted(skill) {
             </h2>
           </div>
 
-          <!-- Primary Specialization Band (hairline bounded) -->
+          <!-- Primary Specialization Band (Spotlight Surface) -->
           <div
-            :class="['editorial-reveal border-y border-cream/35 py-7 lg:py-9 grid grid-cols-1 md:grid-cols-12 gap-y-4 md:gap-x-8', visible && 'is-visible']"
+            @pointermove="onSpotlightMove"
+            :class="['spot-surface editorial-reveal border-y border-cream/35 py-7 lg:py-9 px-3 -mx-3 grid grid-cols-1 md:grid-cols-12 gap-y-4 md:gap-x-8', visible && 'is-visible']"
             style="transition-delay: 80ms"
           >
             <div class="md:col-span-4 space-y-1.5">
@@ -158,45 +210,55 @@ function isHighlighted(skill) {
             </div>
           </div>
 
-          <!-- Minimal Text Filter Bar -->
+          <!-- Sliding Pill Filter Bar (transitions.dev 16-tabs-sliding) -->
           <div
-            :class="['editorial-reveal flex flex-col sm:flex-row sm:items-baseline justify-between gap-4', visible && 'is-visible']"
+            :class="['editorial-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-4', visible && 'is-visible']"
             style="transition-delay: 140ms"
           >
-            <div class="flex flex-wrap items-center gap-6 text-xs uppercase tracking-[0.18em]">
+            <div
+              role="tablist"
+              class="relative inline-flex flex-wrap items-center gap-1 border border-cream/20 bg-[#111110] p-1 font-mono text-xs uppercase tracking-[0.16em]"
+            >
+              <span
+                ref="pillRef"
+                aria-hidden="true"
+                class="skill-pill pointer-events-none absolute top-1 bottom-1 left-0 bg-cream"
+              />
               <button
                 v-for="f in filters"
                 :key="f.key"
+                :ref="(el) => setTabRef(f.key, el)"
                 type="button"
-                @click="activeFilter = f.key"
-                class="cursor-pointer pb-1.5 transition-all duration-300 border-b"
-                :class="
-                  activeFilter === f.key
-                    ? 'text-cream border-cream'
-                    : 'text-cream/45 border-transparent hover:text-cream/80'
-                "
+                role="tab"
+                :aria-selected="activeFilter === f.key"
+                @click="selectFilter(f.key)"
+                class="relative z-10 cursor-pointer px-3.5 py-1.5 transition-colors duration-250"
+                :class="activeFilter === f.key ? 'text-[#0a0a0a]' : 'text-cream/55 hover:text-cream'"
               >
                 {{ f.label }}
               </button>
             </div>
 
-            <p v-if="activeFilterDescription" class="font-mono text-xs text-cream/55">
-              {{ activeFilterDescription }}
-            </p>
+            <Transition name="desc-swap" mode="out-in">
+              <p v-if="activeFilterDescription" :key="activeFilter" class="font-mono text-xs text-cream/60">
+                {{ activeFilterDescription }}
+              </p>
+            </Transition>
           </div>
 
-          <!-- 2x2 Desktop Editorial Matrix -->
+          <!-- 2x2 Desktop Editorial Matrix with Spotlight & Springy Skill Chips -->
           <div class="grid grid-cols-1 lg:grid-cols-2 border-t border-l border-cream/15">
             <article
               v-for="(cat, idx) in categories"
               :key="cat.id"
+              @pointermove="onSpotlightMove"
               :class="[
-                'editorial-reveal p-6 sm:p-8 border-r border-b border-cream/15 flex flex-col justify-between gap-6 transition-colors duration-200 hover:bg-cream/[0.02]',
+                'spot-surface editorial-reveal p-6 sm:p-8 border-r border-b border-cream/15 flex flex-col justify-between gap-6',
                 visible && 'is-visible',
               ]"
-              :style="{ transitionDelay: `${160 + idx * 70}ms` }"
+              :style="{ transitionDelay: `${160 + idx * 60}ms` }"
             >
-              <div class="space-y-1.5">
+              <div class="relative z-10 space-y-1.5">
                 <div class="flex items-baseline justify-between gap-3">
                   <div class="flex items-baseline gap-3">
                     <span class="font-mono text-xs text-cream/40">{{ cat.id }}</span>
@@ -211,19 +273,19 @@ function isHighlighted(skill) {
                 </p>
               </div>
 
-              <ul class="flex flex-wrap gap-2 pt-2 border-t border-cream/10">
+              <ul class="relative z-10 flex flex-wrap gap-2 pt-3 border-t border-cream/10">
                 <li
                   v-for="skill in cat.skills"
                   :key="skill.name"
-                  class="inline-flex items-baseline gap-2 border px-2.5 py-1 text-sm transition-all duration-300"
+                  class="skill-chip inline-flex items-baseline gap-2 border px-2.5 py-1 text-sm cursor-default"
                   :class="
                     isHighlighted(skill)
-                      ? 'opacity-100 border-cream/25 text-cream bg-cream/[0.03]'
+                      ? 'opacity-100 border-cream/25 text-cream bg-cream/[0.03] hover:border-cream/70 hover:bg-cream/[0.09]'
                       : 'opacity-20 border-cream/10 text-cream'
                   "
                 >
                   <span>{{ skill.name }}</span>
-                  <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-cream/40">
+                  <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-cream/45">
                     {{ skill.type }}
                   </span>
                 </li>
@@ -235,3 +297,59 @@ function isHighlighted(skill) {
     </div>
   </section>
 </template>
+
+<style scoped>
+.skill-pill {
+  width: 0;
+  transform: translateX(0);
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    width var(--duration-fast) var(--ease-smooth-out);
+  will-change: transform, width;
+}
+
+/* Hover-in snappy smooth-out, hover-out playful bounce settle */
+.skill-chip {
+  transition:
+    transform 420ms var(--ease-bounce-strong),
+    opacity var(--duration-fast) var(--ease-smooth-out),
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+  will-change: transform;
+}
+
+.skill-chip:hover {
+  transform: translateY(-3px);
+  transition:
+    transform var(--duration-quick) var(--ease-smooth-out),
+    opacity var(--duration-fast) ease,
+    border-color var(--duration-quick) ease,
+    background-color var(--duration-quick) ease;
+}
+
+.desc-swap-enter-active,
+.desc-swap-leave-active {
+  transition: opacity var(--duration-quick) ease, filter var(--duration-quick) ease, transform var(--duration-quick) var(--ease-smooth-out);
+}
+.desc-swap-enter-from {
+  opacity: 0;
+  filter: blur(var(--blur-small));
+  transform: translateY(4px);
+}
+.desc-swap-leave-to {
+  opacity: 0;
+  filter: blur(var(--blur-small));
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-pill,
+  .skill-chip,
+  .desc-swap-enter-active,
+  .desc-swap-leave-active {
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+</style>

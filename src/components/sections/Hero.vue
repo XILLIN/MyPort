@@ -6,6 +6,20 @@ import { useI18n } from '../../composables/useI18n'
 const { t, lang, setLang } = useI18n()
 
 const menuOpen = ref(false)
+const pointerX = ref(0)
+const pointerY = ref(0)
+
+function handleHeroPointerMove(e) {
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const rect = e.currentTarget.getBoundingClientRect()
+  pointerX.value = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+  pointerY.value = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+}
+
+function handleHeroPointerLeave() {
+  pointerX.value = 0
+  pointerY.value = 0
+}
 
 const navItems = [
   { id: 'about', key: 'story' },
@@ -23,6 +37,8 @@ const socialLinks = [
 
 const baseUrl = import.meta.env.BASE_URL
 const PORTRAIT_IMAGE = `${baseUrl}Removal-963_20261126_113519_0000.png`
+const GHOST_LEFT_IMAGE = `${baseUrl}fivem-ghost-left.jpg`
+const GHOST_RIGHT_IMAGE = `${baseUrl}fivem-ghost-right.jpg`
 
 const ORBIT_TEXT = 'SYN — ORIGIN · SYN — ORIGIN · '
 const orbitChars = Array.from(ORBIT_TEXT).map((char, index, arr) => ({
@@ -69,7 +85,12 @@ function toggleLanguage() {
 </script>
 
 <template>
-  <section id="hero" class="relative h-[100dvh] min-h-[640px] w-full overflow-hidden bg-[#0a0a0a] text-cream font-hn">
+  <section
+    id="hero"
+    class="relative h-[100dvh] min-h-[640px] w-full overflow-hidden bg-[#0a0a0a] text-cream font-hn"
+    @pointermove="handleHeroPointerMove"
+    @pointerleave="handleHeroPointerLeave"
+  >
     <!-- Layer 0: Subtle dark editorial studio tonal backdrop -->
     <div
       aria-hidden="true"
@@ -77,13 +98,54 @@ function toggleLanguage() {
       style="background: radial-gradient(ellipse 68% 72% at 50% 42%, #1f1e1c 0%, #10100f 54%, #0a0a0a 100%)"
     />
 
+    <!-- Layer 6: Ghostly Monochrome FiveM Character Silhouettes behind Portrait -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 z-[6] flex items-end justify-center overflow-hidden select-none"
+    >
+      <!-- Left FiveM Character Shadow (RERUN Suit) -->
+      <div
+        class="ghost-anchor ghost-anchor-left transition-transform duration-700 ease-out"
+        :style="{
+          transform: `translate3d(${(pointerX * 14).toFixed(1)}px, ${(pointerY * 6).toFixed(1)}px, 0)`,
+        }"
+      >
+        <img
+          :src="GHOST_LEFT_IMAGE"
+          alt=""
+          class="ghost-img ghost-float-left anim-ghost-in h-[60dvh] sm:h-[72dvh] lg:h-[82dvh] w-auto max-w-none object-contain object-bottom"
+          style="animation-delay: 520ms"
+        />
+      </div>
+
+      <!-- Right FiveM Character Shadow (RERUN Tactical / Horns) -->
+      <div
+        class="ghost-anchor ghost-anchor-right transition-transform duration-700 ease-out"
+        :style="{
+          transform: `translate3d(${(pointerX * 14).toFixed(1)}px, ${(pointerY * 6).toFixed(1)}px, 0)`,
+        }"
+      >
+        <img
+          :src="GHOST_RIGHT_IMAGE"
+          alt=""
+          class="ghost-img ghost-float-right anim-ghost-in h-[60dvh] sm:h-[72dvh] lg:h-[82dvh] w-auto max-w-none object-contain object-bottom"
+          style="animation-delay: 680ms"
+        />
+      </div>
+    </div>
+
     <!-- Layer 10: 3D Orbiting Text — BACK HALF (passes behind portrait cutout) -->
     <div
       class="anim-fade-in orbit-scene pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden select-none"
       style="animation-delay: 500ms; --orbit-r: clamp(165px, min(31vw, 45dvh), 440px)"
       aria-hidden="true"
     >
-      <div class="orbit-tilt relative -translate-y-[4vh] sm:-translate-y-[3vh]">
+      <div
+        class="orbit-tilt relative -translate-y-[4vh] sm:-translate-y-[3vh] transition-transform duration-700 ease-out"
+        :style="{
+          transform: `rotateZ(${(-6 + pointerX * 2.2).toFixed(2)}deg) rotateX(${(-14 - pointerY * 4.5).toFixed(2)}deg)`,
+        }"
+      >
         <div class="orbit-spinner relative h-0 w-0">
           <span
             v-for="(item, idx) in orbitChars"
@@ -104,8 +166,11 @@ function toggleLanguage() {
       <img
         :src="PORTRAIT_IMAGE"
         alt="Portrait"
-        class="anim-rise-in h-[84dvh] sm:h-[90dvh] lg:h-[94dvh] w-auto max-w-none object-contain object-bottom"
-        style="animation-delay: 300ms"
+        class="anim-rise-in h-[84dvh] sm:h-[90dvh] lg:h-[94dvh] w-auto max-w-none object-contain object-bottom transition-transform duration-700 ease-out"
+        :style="{
+          animationDelay: '300ms',
+          translate: `${(pointerX * -8).toFixed(1)}px ${(pointerY * -4).toFixed(1)}px`,
+        }"
       />
     </div>
 
@@ -115,7 +180,12 @@ function toggleLanguage() {
       style="animation-delay: 500ms; --orbit-r: clamp(165px, min(31vw, 45dvh), 440px)"
       aria-label="Syn — Origin"
     >
-      <div class="orbit-tilt relative -translate-y-[4vh] sm:-translate-y-[3vh]">
+      <div
+        class="orbit-tilt relative -translate-y-[4vh] sm:-translate-y-[3vh] transition-transform duration-700 ease-out"
+        :style="{
+          transform: `rotateZ(${(-6 + pointerX * 2.2).toFixed(2)}deg) rotateX(${(-14 - pointerY * 4.5).toFixed(2)}deg)`,
+        }"
+      >
         <div class="orbit-spinner relative h-0 w-0">
           <span
             v-for="(item, idx) in orbitChars"
@@ -356,3 +426,135 @@ function toggleLanguage() {
     </aside>
   </section>
 </template>
+
+<style scoped>
+/* Symmetrical ghostly FiveM backdrop tucked tightly behind foreground shoulders */
+.ghost-anchor {
+  position: absolute;
+  bottom: 11dvh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  will-change: transform;
+}
+
+.ghost-anchor-left {
+  left: 50%;
+  margin-left: clamp(-190px, -24vw, -95px);
+  translate: -50% 0;
+}
+
+.ghost-anchor-right {
+  left: 50%;
+  margin-left: clamp(95px, 24vw, 190px);
+  translate: -50% 0;
+}
+
+@media (min-width: 1024px) {
+  .ghost-anchor {
+    bottom: 12dvh;
+  }
+  .ghost-anchor-left {
+    margin-left: clamp(-265px, -14.5vw, -175px);
+  }
+  .ghost-anchor-right {
+    margin-left: clamp(175px, 14.5vw, 265px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .ghost-anchor-left {
+    margin-left: clamp(-290px, -13.5vw, -210px);
+  }
+  .ghost-anchor-right {
+    margin-left: clamp(210px, 13.5vw, 290px);
+  }
+}
+
+/* Multi-layer feathered mask + black-floor crush = zero visible rectangular edges */
+.ghost-img {
+  mix-blend-mode: screen;
+  opacity: 0.34;
+  filter: contrast(1.26) brightness(0.84);
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 48% at 50% 42%, #000 32%, rgba(0, 0, 0, 0.48) 62%, transparent 88%),
+    linear-gradient(to right, transparent 0%, transparent 10%, #000 28%, #000 72%, transparent 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, transparent 5%, #000 22%, #000 66%, transparent 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 46% 48% at 50% 42%, #000 32%, rgba(0, 0, 0, 0.48) 62%, transparent 88%),
+    linear-gradient(to right, transparent 0%, transparent 10%, #000 28%, #000 72%, transparent 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, transparent 5%, #000 22%, #000 66%, transparent 92%, transparent 100%);
+  mask-composite: intersect;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 640px) {
+  .ghost-img {
+    opacity: 0.42;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ghost-img {
+    opacity: 0.48;
+  }
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    filter: blur(8px) contrast(1.26) brightness(0.84);
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    filter: blur(0px) contrast(1.26) brightness(0.84);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ghost-drift-left {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: -6px -10px;
+  }
+}
+
+@keyframes ghost-drift-right {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 6px -12px;
+  }
+}
+
+.anim-ghost-in {
+  animation:
+    ghost-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both,
+    ghost-drift-left 11s ease-in-out 1.8s infinite;
+}
+
+.ghost-float-right.anim-ghost-in {
+  animation:
+    ghost-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both,
+    ghost-drift-right 13s ease-in-out 2.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-anchor,
+  .ghost-img,
+  .anim-ghost-in {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: -50% 0;
+  }
+  .ghost-img {
+    translate: 0 0 !important;
+    filter: contrast(1.26) brightness(0.84) !important;
+  }
+}
+</style>

@@ -11,6 +11,36 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Shared Motion Token Scale (transitions.dev) */
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-bounce-strong: cubic-bezier(0.34, 3.2, 0.64, 1);
+
+  --distance-micro: 4px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+  --scale-large: 0.96;
+  --scale-medium: 0.97;
+  --blur-small: 2px;
+  --blur-medium: 3px;
+
+  --text-morph-dur: 180ms;
+  --text-morph-resize-dur: 240ms;
+  --text-morph-blur: 2px;
+  --text-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -210,6 +240,126 @@ html[lang="th"] .font-hn {
   transform: scaleX(1);
 }
 
+/* ═══════════════════════════════════════════
+   GLOBAL TACTILE MICRO-INTERACTIONS
+   ═══════════════════════════════════════════ */
+
+/* Magnetic button subtle pull */
+.magnetic-el {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate var(--duration-medium) var(--ease-smooth-out),
+              color var(--duration-fast) var(--ease-smooth-out),
+              background-color var(--duration-fast) var(--ease-smooth-out),
+              border-color var(--duration-fast) var(--ease-smooth-out),
+              opacity var(--duration-fast) var(--ease-smooth-out);
+  will-change: translate;
+}
+
+/* Subtle cursor spotlight surface */
+.spot-surface {
+  position: relative;
+}
+
+.spot-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(239, 238, 233, 0.065),
+    transparent 70%
+  );
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+}
+
+.spot-surface:hover::before {
+  opacity: 1;
+}
+
+/* Text morph (transitions.dev 33-text-morph) */
+.t-morph {
+  white-space: nowrap;
+}
+
+.t-morph-swap {
+  display: inline-grid;
+  vertical-align: bottom;
+  justify-items: start;
+  transition: width var(--text-morph-resize-dur) var(--text-morph-ease);
+}
+
+.t-morph-swap > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+  transition:
+    opacity var(--text-morph-dur) var(--text-morph-ease),
+    filter var(--text-morph-dur) var(--text-morph-ease);
+}
+
+.t-morph-new {
+  opacity: 0;
+  filter: blur(var(--text-morph-blur));
+}
+
+.t-morph-swap.is-morphing .t-morph-old {
+  opacity: 0;
+  filter: blur(var(--text-morph-blur));
+}
+
+.t-morph-swap.is-morphing .t-morph-new {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* Success Check SVG Stroke Draw (transitions.dev 10-success-check) */
+.t-success-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+.t-success-check svg {
+  display: block;
+  overflow: visible;
+}
+
+.t-success-check[data-state="in"] {
+  animation:
+    t-check-fade var(--duration-very-slow) var(--ease-smooth-out) forwards,
+    t-check-rotate var(--duration-very-slow) var(--ease-smooth-out) forwards,
+    t-check-blur var(--duration-very-slow) var(--ease-smooth-out) forwards,
+    t-check-bob var(--duration-very-slow) var(--ease-bounce) forwards;
+}
+
+.t-success-check[data-state="in"] svg path {
+  animation: t-check-draw var(--duration-very-slow) var(--ease-smooth-out) var(--duration-micro) forwards;
+}
+
+@keyframes t-check-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes t-check-rotate {
+  from { transform: rotate(55deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes t-check-blur {
+  from { filter: blur(6px); }
+  to { filter: blur(0); }
+}
+@keyframes t-check-bob {
+  from { translate: 0 22px; }
+  to { translate: 0 0; }
+}
+@keyframes t-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -231,9 +381,18 @@ html[lang="th"] .font-hn {
   }
 
   .editorial-reveal,
-  .editorial-rule {
+  .editorial-rule,
+  .magnetic-el,
+  .spot-surface::before,
+  .t-morph-swap,
+  .t-morph-swap > span,
+  .t-success-check,
+  .t-success-check svg path {
     opacity: 1 !important;
     transform: none !important;
+    translate: 0 0 !important;
     transition: none !important;
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }

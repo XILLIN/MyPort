@@ -1,0 +1,472 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="SYN Launcher, SAC-Core, SAC-Backend, syn_guard and syn_watcher Anti-Cheat Architecture Blueprint">
+  <defs>
+    <style>
+      .mono {
+        font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-variant-ligatures: none;
+      }
+      .t-meta { font-size: 12px; letter-spacing: 0.16em; fill: #efeee9; fill-opacity: 0.52; }
+      .t-title { font-size: 21px; font-weight: 700; letter-spacing: 0.06em; fill: #efeee9; }
+      .t-stage-idx { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; fill: #efeee9; fill-opacity: 0.62; }
+      .t-stage-zone { font-size: 12px; letter-spacing: 0.10em; fill: #efeee9; fill-opacity: 0.38; }
+      .t-stage-name { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; fill: #efeee9; }
+      .t-stage-sub { font-size: 12px; fill: #efeee9; fill-opacity: 0.56; }
+      .t-card-head { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; fill: #efeee9; }
+      .t-card-line { font-size: 12px; fill: #efeee9; fill-opacity: 0.78; }
+      .t-card-dim { font-size: 12px; fill: #efeee9; fill-opacity: 0.50; }
+      .t-wire { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; fill: #efeee9; fill-opacity: 0.72; }
+      .t-bus { font-size: 12px; letter-spacing: 0.06em; fill: #efeee9; fill-opacity: 0.76; }
+    </style>
+
+    <!-- Subtle drafting grid -->
+    <pattern id="minorGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#2a2a28" stroke-width="0.45" stroke-opacity="0.28"/>
+    </pattern>
+    <pattern id="majorGrid" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#minorGrid)"/>
+      <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#2a2a28" stroke-width="0.85" stroke-opacity="0.55"/>
+      <path d="M -4 0 L 4 0 M 0 -4 L 0 4" fill="none" stroke="#efeee9" stroke-width="0.7" stroke-opacity="0.18"/>
+    </pattern>
+
+    <!-- Glowing warm cream signal node filter -->
+    <filter id="creamGlow" x="-180%" y="-180%" width="460%" height="460%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4.2" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9.5" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Razor-sharp arrowheads -->
+    <marker id="arrowCream" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0.8 L 9 4 L 0 7.2" fill="none" stroke="#efeee9" stroke-width="1.2" stroke-linecap="square"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0.8 L 9 4 L 0 7.2" fill="none" stroke="#efeee9" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="square"/>
+    </marker>
+
+    <!-- Reusable glowing signal node -->
+    <g id="signalNode">
+      <circle r="7.5" fill="#efeee9" fill-opacity="0.14" filter="url(#creamGlow)"/>
+      <circle r="5.5" fill="#0a0a0a" stroke="#efeee9" stroke-width="0.9" stroke-opacity="0.55"/>
+      <circle r="2.6" fill="#efeee9" filter="url(#creamGlow)"/>
+    </g>
+  </defs>
+
+  <!-- Pure matte pitch-black canvas -->
+  <rect width="1920" height="1080" fill="#0a0a0a"/>
+  <rect x="48" y="48" width="1824" height="984" fill="url(#majorGrid)"/>
+
+  <!-- Outer Swiss drafting frame -->
+  <rect x="48" y="48" width="1824" height="984" fill="none" stroke="#2a2a28" stroke-width="1.2"/>
+  <!-- Outer frame corner ticks -->
+  <path d="M 48 64 L 48 48 L 64 48 M 1856 48 L 1872 48 L 1872 64 M 48 1016 L 48 1032 L 64 1032 M 1856 1032 L 1872 1032 L 1872 1016"
+        fill="none" stroke="#efeee9" stroke-width="1.5"/>
+
+  <!-- Coordinate ruler indices along top border -->
+  <g class="mono t-stage-zone">
+    <text x="232" y="40" text-anchor="middle">A // CLIENT SHELL</text>
+    <text x="596" y="40" text-anchor="middle">B // RING-3 HOST</text>
+    <text x="960" y="40" text-anchor="middle">C // WIRE TUNNEL</text>
+    <text x="1324" y="40" text-anchor="middle">D // SAC AUTHORITY</text>
+    <text x="1688" y="40" text-anchor="middle">E // FXSERVER RUNTIME</text>
+  </g>
+
+  <!-- ==================== EDITORIAL HEADER BAND ==================== -->
+  <text x="84" y="86" class="mono t-meta">SYN SYSTEM ARCHITECTURE  //  TECHNICAL BLUEPRINT  //  REV 2.4</text>
+  <text x="84" y="118" class="mono t-title">SYN_GUARD &amp; SYN_WATCHER  ·  SAC LAUNCHER ANTI-CHEAT PIPELINE</text>
+
+  <text x="1836" y="86" text-anchor="end" class="mono t-meta">POLICY: ZERO-GAME-HANDLE RING-3 + SERVER AUTHORITATIVE</text>
+  <text x="1836" y="116" text-anchor="end" class="mono t-card-dim">STACK: TAURI V2 · RUST SAC-CORE · AXUM BACKEND · LUA54 FXSERVER</text>
+
+  <line x1="48" y1="144" x2="1872" y2="144" stroke="#2a2a28" stroke-width="1.2"/>
+
+  <!-- ==================== STAGE 01: SYN LAUNCHER ==================== -->
+  <g transform="translate(84, 0)">
+    <text x="0" y="186" class="mono t-stage-idx">STAGE 01</text>
+    <text x="296" y="186" text-anchor="end" class="mono t-stage-zone">TB1–TB4 · DESKTOP</text>
+
+    <rect x="0" y="204" width="296" height="636" fill="#0a0a0a" fill-opacity="0.86" stroke="#2a2a28" stroke-width="1.2"/>
+    <path d="M 0 214 L 0 204 L 10 204 M 286 204 L 296 204 L 296 214 M 0 830 L 0 840 L 10 840 M 286 840 L 296 840 L 296 830"
+          fill="none" stroke="#efeee9" stroke-width="1.3"/>
+
+    <text x="18" y="234" class="mono t-stage-name">SYN LAUNCHER</text>
+    <text x="18" y="256" class="mono t-stage-sub">Tauri v2 · Svelte 5 · Bridge</text>
+    <line x1="0" y1="272" x2="296" y2="272" stroke="#2a2a28" stroke-width="1"/>
+
+    <!-- 01.A -->
+    <g transform="translate(16, 288)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">01.A  WEBVIEW2 &amp; IPC SHELL</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">CSP-locked Svelte 5 frontend</text>
+      <text x="14" y="82" class="mono t-card-line">24 Rust-validated IPC cmds</text>
+      <text x="14" y="104" class="mono t-card-dim">Zero direct WebView net I/O</text>
+    </g>
+
+    <!-- 01.B -->
+    <g transform="translate(16, 426)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">01.B  DPAPI IDENTITY VAULT</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">CryptProtectData token seal</text>
+      <text x="14" y="82" class="mono t-card-line">App-scoped entropy binding</text>
+      <text x="14" y="104" class="mono t-card-dim">Redacted across IPC &amp; disk</text>
+    </g>
+
+    <!-- 01.C -->
+    <g transform="translate(16, 564)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">01.C  FIVEM-BRIDGE PREFLIGHT</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">WinVerifyTrust FiveM.exe pin</text>
+      <text x="14" y="82" class="mono t-card-line">CitizenFX.ini Pure/Pool sync</text>
+      <text x="14" y="104" class="mono t-card-dim">HTTPS server manifest swap</text>
+    </g>
+
+    <!-- 01.D -->
+    <g transform="translate(16, 702)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">01.D  PROTOCOL LAUNCH GATE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Blocks PLAY until SAC Ack</text>
+      <text x="14" y="82" class="mono t-card-line">fivem://connect shell handoff</text>
+      <text x="14" y="104" class="mono t-card-dim">Destroy-to-Tray 0-RAM mode</text>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE 02: SAC-CORE ==================== -->
+  <g transform="translate(448, 0)">
+    <text x="0" y="186" class="mono t-stage-idx">STAGE 02</text>
+    <text x="296" y="186" text-anchor="end" class="mono t-stage-zone">RING-3 · NO HANDLE</text>
+
+    <rect x="0" y="204" width="296" height="636" fill="#0a0a0a" fill-opacity="0.86" stroke="#2a2a28" stroke-width="1.2"/>
+    <path d="M 0 214 L 0 204 L 10 204 M 286 204 L 296 204 L 296 214 M 0 830 L 0 840 L 10 840 M 286 840 L 296 840 L 296 830"
+          fill="none" stroke="#efeee9" stroke-width="1.3"/>
+
+    <text x="18" y="234" class="mono t-stage-name">SAC-CORE ENGINE</text>
+    <text x="18" y="256" class="mono t-stage-sub">Ring-3 External Host Monitor</text>
+    <line x1="0" y1="272" x2="296" y2="272" stroke="#2a2a28" stroke-width="1"/>
+
+    <!-- 02.A -->
+    <g transform="translate(16, 288)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">02.A  ZERO-HANDLE POLICY</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Pure Toolhelp32 enumeration</text>
+      <text x="14" y="82" class="mono t-card-line">Zero VM_READ / zero inject</text>
+      <text x="14" y="104" class="mono t-card-dim">CFX Adhesive &amp; 3rd-AC safe</text>
+    </g>
+
+    <!-- 02.B -->
+    <g transform="translate(16, 426)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">02.B  7 ACTIVE DETECTORS</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Overlay DXGI · Kernel Driver</text>
+      <text x="14" y="82" class="mono t-card-line">FileIntegrity · FNV-1a Tool</text>
+      <text x="14" y="104" class="mono t-card-dim">Stealth · Service · Net QoS</text>
+    </g>
+
+    <!-- 02.C -->
+    <g transform="translate(16, 564)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">02.C  TRUST &amp; CATALOG CACHE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">SHA-256 &amp; SHA-1 WinCatalog</text>
+      <text x="14" y="82" class="mono t-card-line">Publisher-pinned Whitelist</text>
+      <text x="14" y="104" class="mono t-card-dim">BELOW_NORMAL isolated thread</text>
+    </g>
+
+    <!-- 02.D -->
+    <g transform="translate(16, 702)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">02.D  HOST ATTESTATION</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Machine HWID SHA-256 digest</text>
+      <text x="14" y="82" class="mono t-card-line">Launcher binary SHA-256 hash</text>
+      <text x="14" y="104" class="mono t-card-dim">Bounded 8-signal/scan cap</text>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE 03: SHARED-PROTOCOL ==================== -->
+  <g transform="translate(812, 0)">
+    <text x="0" y="186" class="mono t-stage-idx">STAGE 03</text>
+    <text x="296" y="186" text-anchor="end" class="mono t-stage-zone">TB5 · WSS CRYPTO</text>
+
+    <rect x="0" y="204" width="296" height="636" fill="#0a0a0a" fill-opacity="0.86" stroke="#2a2a28" stroke-width="1.2"/>
+    <path d="M 0 214 L 0 204 L 10 204 M 286 204 L 296 204 L 296 214 M 0 830 L 0 840 L 10 840 M 286 840 L 296 840 L 296 830"
+          fill="none" stroke="#efeee9" stroke-width="1.3"/>
+
+    <text x="18" y="234" class="mono t-stage-name">SHARED-PROTOCOL</text>
+    <text x="18" y="256" class="mono t-stage-sub">WSS Tunnel &amp; Crypto Auth</text>
+    <line x1="0" y1="272" x2="296" y2="272" stroke="#2a2a28" stroke-width="1"/>
+
+    <!-- 03.A -->
+    <g transform="translate(16, 288)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">03.A  CHALLENGE HANDSHAKE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Server Nonce -&gt; Client Hello</text>
+      <text x="14" y="82" class="mono t-card-line">Single-use anti-replay guard</text>
+      <text x="14" y="104" class="mono t-card-dim">1 MiB frame &amp; rate-limit cap</text>
+    </g>
+
+    <!-- 03.B -->
+    <g transform="translate(16, 426)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">03.B  SIGNED HEARTBEAT</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">WSS /ws/heartbeat telemetry</text>
+      <text x="14" y="82" class="mono t-card-line">Monotonic seq + fresh nonce</text>
+      <text x="14" y="104" class="mono t-card-dim">HMAC-SHA256 transcript tag</text>
+    </g>
+
+    <!-- 03.C -->
+    <g transform="translate(16, 564)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">03.C  DYNAMIC RAM RULES</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Ack pushes FNV-1a stem sigs</text>
+      <text x="14" y="82" class="mono t-card-line">Live Whitelist overrides</text>
+      <text x="14" y="104" class="mono t-card-dim">RAM-only · zero disk traces</text>
+    </g>
+
+    <!-- 03.D -->
+    <g transform="translate(16, 702)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">03.D  DISCORD OAUTH2 (APP-C)</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">/v1/auth/discord OAuth2 link</text>
+      <text x="14" y="82" class="mono t-card-line">Binds Snowflake &lt;-&gt; HWID</text>
+      <text x="14" y="104" class="mono t-card-dim">Max 3 Discord IDs per HWID</text>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE 04: SAC-BACKEND ==================== -->
+  <g transform="translate(1176, 0)">
+    <text x="0" y="186" class="mono t-stage-idx">STAGE 04</text>
+    <text x="296" y="186" text-anchor="end" class="mono t-stage-zone">AUTHORITY · AXUM</text>
+
+    <rect x="0" y="204" width="296" height="636" fill="#0a0a0a" fill-opacity="0.86" stroke="#2a2a28" stroke-width="1.2"/>
+    <path d="M 0 214 L 0 204 L 10 204 M 286 204 L 296 204 L 296 214 M 0 830 L 0 840 L 10 840 M 286 840 L 296 840 L 296 830"
+          fill="none" stroke="#efeee9" stroke-width="1.3"/>
+
+    <text x="18" y="234" class="mono t-stage-name">SAC-BACKEND</text>
+    <text x="18" y="256" class="mono t-stage-sub">Axum Session &amp; Risk Authority</text>
+    <line x1="0" y1="272" x2="296" y2="272" stroke="#2a2a28" stroke-width="1"/>
+
+    <!-- 04.A -->
+    <g transform="translate(16, 288)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">04.A  BINARY &amp; POLICY GATE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Allowed binary SHA-256 check</text>
+      <text x="14" y="82" class="mono t-card-line">Minimum SemVer version floor</text>
+      <text x="14" y="104" class="mono t-card-dim">DRY_RUN / ENFORCE dual-arm</text>
+    </g>
+
+    <!-- 04.B -->
+    <g transform="translate(16, 426)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">04.B  RISK SCORING ENGINE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">PID-deduped subject weights</text>
+      <text x="14" y="82" class="mono t-card-line">T2 &gt;= 80  -&gt; Block / Kick</text>
+      <text x="14" y="104" class="mono t-card-dim">T3 &gt;= 160 -&gt; Auto Dual Ban</text>
+    </g>
+
+    <!-- 04.C -->
+    <g transform="translate(16, 564)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">04.C  BAN &amp; AUDIT STORES</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">bans.jsonl (HWID + Discord)</text>
+      <text x="14" y="82" class="mono t-card-line">Auto-enriches live HWID ban</text>
+      <text x="14" y="104" class="mono t-card-dim">Rotating sac-audit.jsonl</text>
+    </g>
+
+    <!-- 04.D -->
+    <g transform="translate(16, 702)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">04.D  TXADMIN PANEL (/admin)</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">RBAC: Owner · Admin · Viewer</text>
+      <text x="14" y="82" class="mono t-card-line">HttpOnly cookie + CSRF guard</text>
+      <text x="14" y="104" class="mono t-card-dim">Live Session &amp; Rule control</text>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE 05: SYN_GUARD & SYN_WATCHER ==================== -->
+  <g transform="translate(1540, 0)">
+    <text x="0" y="186" class="mono t-stage-idx">STAGE 05</text>
+    <text x="296" y="186" text-anchor="end" class="mono t-stage-zone">TB6 · FXSERVER</text>
+
+    <rect x="0" y="204" width="296" height="636" fill="#0a0a0a" fill-opacity="0.86" stroke="#2a2a28" stroke-width="1.2"/>
+    <path d="M 0 214 L 0 204 L 10 204 M 286 204 L 296 204 L 296 214 M 0 830 L 0 840 L 10 840 M 286 840 L 296 840 L 296 830"
+          fill="none" stroke="#efeee9" stroke-width="1.3"/>
+
+    <text x="18" y="234" class="mono t-stage-name">SYN_GUARD &amp; WATCHER</text>
+    <text x="18" y="256" class="mono t-stage-sub">FXServer &amp; Client Enforcement</text>
+    <line x1="0" y1="272" x2="296" y2="272" stroke="#2a2a28" stroke-width="1"/>
+
+    <!-- 05.A -->
+    <g transform="translate(16, 288)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">05.A  JOIN &amp; BATCH BRIDGE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Deferral POST /v1/verify</text>
+      <text x="14" y="82" class="mono t-card-line">Batch POST /v1/status/batch</text>
+      <text x="14" y="104" class="mono t-card-dim">Constant-time X-SAC-Token</text>
+    </g>
+
+    <!-- 05.B -->
+    <g transform="translate(16, 426)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">05.B  ENFORCE &amp; VIOLATION IO</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">Webhook POST /sac/enforce</text>
+      <text x="14" y="82" class="mono t-card-line">Telemetry POST /v1/report</text>
+      <text x="14" y="104" class="mono t-card-dim">Syncs ESX char_name &amp; bans</text>
+    </g>
+
+    <!-- 05.C -->
+    <g transform="translate(16, 564)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">05.C  SYN_WATCHER (CLIENT)</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">0.01ms NUI Worker heartbeat</text>
+      <text x="14" y="82" class="mono t-card-line">Anti-stop resource watchdog</text>
+      <text x="14" y="104" class="mono t-card-dim">GTA native state auditor</text>
+    </g>
+
+    <!-- 05.D -->
+    <g transform="translate(16, 702)">
+      <rect width="264" height="122" fill="#0a0a0a" stroke="#2a2a28" stroke-width="1"/>
+      <circle cx="14" cy="20" r="2.2" fill="#efeee9"/>
+      <text x="24" y="24" class="mono t-card-head">05.D  SYN_GUARD SERVER CORE</text>
+      <line x1="0" y1="36" x2="264" y2="36" stroke="#2a2a28" stroke-width="0.8"/>
+      <text x="14" y="60" class="mono t-card-line">OneSync entity &amp; explosion</text>
+      <text x="14" y="82" class="mono t-card-line">Combat · Movement · SafeEvt</text>
+      <text x="14" y="104" class="mono t-card-dim">Quarantine -&gt; Kick -&gt; Ban</text>
+    </g>
+  </g>
+
+  <!-- ==================== RAZOR-SHARP HORIZONTAL FLOW & GLOWING NODES ==================== -->
+  <!-- Trust boundary subtle vertical dashed guides -->
+  <g stroke="#2a2a28" stroke-width="1" stroke-dasharray="3 5">
+    <line x1="414" y1="168" x2="414" y2="852"/>
+    <line x1="778" y1="168" x2="778" y2="852"/>
+    <line x1="1142" y1="168" x2="1142" y2="852"/>
+    <line x1="1506" y1="168" x2="1506" y2="852"/>
+  </g>
+
+  <!-- GAP 1: Stage 01 <-> Stage 02 (x: 380..448, mid: 414) -->
+  <line x1="380" y1="349" x2="446" y2="349" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <text x="414" y="335" text-anchor="middle" class="mono t-wire">HOOKS</text>
+  <use href="#signalNode" x="414" y="349"/>
+
+  <line x1="448" y1="763" x2="382" y2="763" stroke="#efeee9" stroke-opacity="0.72" stroke-width="1.1" marker-end="url(#arrowMuted)"/>
+  <text x="414" y="749" text-anchor="middle" class="mono t-wire">HEALTH</text>
+  <use href="#signalNode" x="414" y="763"/>
+
+  <!-- GAP 2: Stage 02 <-> Stage 03 (x: 744..812, mid: 778) -->
+  <line x1="744" y1="487" x2="810" y2="487" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <text x="778" y="473" text-anchor="middle" class="mono t-wire">SIGNALS</text>
+  <use href="#signalNode" x="778" y="487"/>
+
+  <line x1="812" y1="625" x2="746" y2="625" stroke="#efeee9" stroke-opacity="0.72" stroke-width="1.1" marker-end="url(#arrowMuted)"/>
+  <text x="778" y="611" text-anchor="middle" class="mono t-wire">RAM SIG</text>
+  <use href="#signalNode" x="778" y="625"/>
+
+  <!-- GAP 3: Stage 03 <-> Stage 04 (x: 1108..1176, mid: 1142) -->
+  <line x1="1108" y1="349" x2="1174" y2="349" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <text x="1142" y="335" text-anchor="middle" class="mono t-wire">HELLO</text>
+  <use href="#signalNode" x="1142" y="349"/>
+
+  <line x1="1108" y1="487" x2="1174" y2="487" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <text x="1142" y="473" text-anchor="middle" class="mono t-wire">HMAC</text>
+  <use href="#signalNode" x="1142" y="487"/>
+
+  <line x1="1176" y1="625" x2="1110" y2="625" stroke="#efeee9" stroke-opacity="0.72" stroke-width="1.1" marker-end="url(#arrowMuted)"/>
+  <text x="1142" y="611" text-anchor="middle" class="mono t-wire">ACK</text>
+  <use href="#signalNode" x="1142" y="625"/>
+
+  <!-- GAP 4: Stage 04 <-> Stage 05 (x: 1472..1540, mid: 1506) -->
+  <line x1="1540" y1="349" x2="1474" y2="349" stroke="#efeee9" stroke-width="1.15" marker-start="url(#arrowCream)" marker-end="url(#arrowCream)"/>
+  <text x="1506" y="335" text-anchor="middle" class="mono t-wire">VERIFY</text>
+  <use href="#signalNode" x="1506" y="349"/>
+
+  <line x1="1472" y1="487" x2="1538" y2="487" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <text x="1506" y="473" text-anchor="middle" class="mono t-wire">ENFORCE</text>
+  <use href="#signalNode" x="1506" y="487"/>
+
+  <line x1="1540" y1="625" x2="1474" y2="625" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <text x="1506" y="611" text-anchor="middle" class="mono t-wire">REPORT</text>
+  <use href="#signalNode" x="1506" y="625"/>
+
+  <!-- Internal vertical coupling between syn_watcher (05.C) and syn_guard (05.D) -->
+  <line x1="1688" y1="686" x2="1688" y2="700" stroke="#efeee9" stroke-width="1.1" marker-end="url(#arrowCream)"/>
+
+  <!-- ==================== LOWER FEEDBACK & HANDOFF BUSES ==================== -->
+  <!-- Bus 1: Backend Verdict & Dynamic Rules -> SAC-Core & Pre-Launch Gate -->
+  <path d="M 1324 840 L 1324 882 L 232 882 L 232 842" fill="none" stroke="#efeee9" stroke-opacity="0.62" stroke-width="1.05" stroke-dasharray="6 4" marker-end="url(#arrowMuted)"/>
+  <line x1="596" y1="882" x2="596" y2="842" stroke="#efeee9" stroke-opacity="0.62" stroke-width="1.05" marker-end="url(#arrowMuted)"/>
+  <use href="#signalNode" x="1324" y="882"/>
+  <use href="#signalNode" x="596" y="882"/>
+  <rect x="640" y="870" width="596" height="22" fill="#0a0a0a"/>
+  <text x="938" y="886" text-anchor="middle" class="mono t-bus">VERDICT &amp; RAM RULE BUS  //  ACK(VERDICT, FNV-1A HASHES) -&gt; GATES PLAY</text>
+
+  <!-- Bus 2: Verified FiveM Client Handoff -> FXServer Runtime -->
+  <path d="M 196 840 L 196 928 L 1688 928 L 1688 842" fill="none" stroke="#efeee9" stroke-width="1.15" marker-end="url(#arrowCream)"/>
+  <use href="#signalNode" x="196" y="928"/>
+  <use href="#signalNode" x="1688" y="928"/>
+  <rect x="598" y="916" width="724" height="22" fill="#0a0a0a"/>
+  <text x="960" y="932" text-anchor="middle" class="mono t-bus">LAUNCH HANDOFF  //  fivem://connect/&lt;server&gt; -&gt; VERIFIED FIVEM.EXE JOINS FXSERVER</text>
+
+  <!-- ==================== SWISS ARCHITECTURAL FOOTER BLOCK ==================== -->
+  <line x1="48" y1="968" x2="1872" y2="968" stroke="#2a2a28" stroke-width="1.2"/>
+  <line x1="430" y1="968" x2="430" y2="1032" stroke="#2a2a28" stroke-width="1"/>
+  <line x1="860" y1="968" x2="860" y2="1032" stroke="#2a2a28" stroke-width="1"/>
+  <line x1="1520" y1="968" x2="1520" y2="1032" stroke="#2a2a28" stroke-width="1"/>
+
+  <!-- Cell 1: Signal Node Legend -->
+  <use href="#signalNode" x="88" y="1000"/>
+  <text x="110" y="996" class="mono t-card-head">SIGNAL NODE</text>
+  <text x="110" y="1014" class="mono t-card-dim">VERIFIED CRYPTO / IPC HOP</text>
+
+  <!-- Cell 2: Trust Boundary Legend -->
+  <line x1="458" y1="1000" x2="502" y2="1000" stroke="#2a2a28" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <text x="518" y="996" class="mono t-card-head">TRUST BOUNDARY</text>
+  <text x="518" y="1014" class="mono t-card-dim">FAIL-CLOSED ISOLATION ZONE</text>
+
+  <!-- Cell 3: Authoritative Risk Thresholds -->
+  <text x="888" y="996" class="mono t-card-head">RISK TIERS (BACKEND AUTHORITATIVE)</text>
+  <text x="888" y="1014" class="mono t-card-dim">T0–T1 (&lt;80): LOG  ·  T2 (&gt;=80): BLOCK / KICK  ·  T3 (&gt;=160): HWID + DISCORD BAN</text>
+
+  <!-- Cell 4: Drawing Sheet Spec -->
+  <text x="1548" y="996" class="mono t-card-head">DWG NO. SAC-SYS-001</text>
+  <text x="1548" y="1014" class="mono t-card-dim">16:9  ·  #0A0A0A / #EFEEE9 / #2A2A28</text>
+</svg>
+

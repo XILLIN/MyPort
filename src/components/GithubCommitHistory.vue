@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { ArrowUpRight, GitCommitHorizontal, GitBranch, RefreshCw, Search } from 'lucide-vue-next'
 import { useI18n } from '../composables/useI18n'
 import { useGithubCommits, parseCommitType } from '../composables/useGithubCommits'
+import { onSpotlightMove, playTactileSound } from '../composables/useTactile'
 
 const { t, isTh } = useI18n()
 const {
@@ -51,6 +52,9 @@ const visibleCommits = computed(() => {
 const hasMore = computed(() => filteredCommits.value.length > INITIAL_VISIBLE)
 
 function selectRepo(name) {
+  if (selectedRepo.value !== name) {
+    playTactileSound('click')
+  }
   selectedRepo.value = name
   expanded.value = false
 }
@@ -304,60 +308,64 @@ function badgeClass(type) {
           {{ currentRepoObj.description }}
         </div>
 
-        <!-- Commit Rows -->
-        <div v-if="visibleCommits.length > 0" class="divide-y divide-cream/10">
-          <a
-            v-for="commit in visibleCommits"
-            :key="`${commit.repo}-${commit.sha}`"
-            :href="commit.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group grid grid-cols-1 sm:grid-cols-12 gap-y-2 sm:gap-x-4 px-5 py-3.5 items-baseline transition-colors duration-200 hover:bg-cream/[0.035]"
-          >
-            <!-- SHA + Commit Type -->
-            <div class="sm:col-span-3 flex items-center gap-2.5 shrink-0">
-              <span class="font-mono text-xs text-cream/80 group-hover:text-cream underline-offset-4 group-hover:underline">
-                {{ commit.shortSha }}
-              </span>
-              <span
-                class="font-mono text-[10px] uppercase tracking-[0.12em] px-1.5 py-0.5 border leading-none"
-                :class="badgeClass(parseCommitType(commit.message).type)"
-              >
-                {{ parseCommitType(commit.message).type }}
-              </span>
-            </div>
-
-            <!-- Message + Repo pill (when All) -->
-            <div class="sm:col-span-6 min-w-0 space-y-1">
-              <p class="text-sm text-cream/90 group-hover:text-cream leading-snug break-words">
-                {{ parseCommitType(commit.message).text }}
-              </p>
-              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono text-cream/45">
-                <span v-if="selectedRepo === 'ALL'" class="text-cream/65">{{ commit.repo }}</span>
-                <span v-if="selectedRepo === 'ALL'" class="text-cream/20">·</span>
-                <span>{{ commit.author }}</span>
+        <!-- Commit Rows with Cross-Blur Repo Switch & Subtle Stagger -->
+        <Transition name="commit-swap" mode="out-in">
+          <div v-if="visibleCommits.length > 0" :key="`${selectedRepo}-${searchQuery}`" class="divide-y divide-cream/10">
+            <a
+              v-for="(commit, cIdx) in visibleCommits"
+              :key="`${commit.repo}-${commit.sha}`"
+              :href="commit.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              @pointermove="onSpotlightMove"
+              :style="{ '--row-idx': Math.min(cIdx, 6) }"
+              class="commit-row spot-surface group grid grid-cols-1 sm:grid-cols-12 gap-y-2 sm:gap-x-4 px-5 py-3.5 items-baseline transition-colors duration-200 hover:bg-cream/[0.035]"
+            >
+              <!-- SHA + Commit Type -->
+              <div class="relative z-10 sm:col-span-3 flex items-center gap-2.5 shrink-0">
+                <span class="font-mono text-xs text-cream/80 group-hover:text-cream underline-offset-4 group-hover:underline">
+                  {{ commit.shortSha }}
+                </span>
+                <span
+                  class="font-mono text-[10px] uppercase tracking-[0.12em] px-1.5 py-0.5 border leading-none"
+                  :class="badgeClass(parseCommitType(commit.message).type)"
+                >
+                  {{ parseCommitType(commit.message).type }}
+                </span>
               </div>
-            </div>
 
-            <!-- Date & External Icon -->
-            <div class="sm:col-span-3 flex items-center justify-between sm:justify-end gap-3 text-right shrink-0">
-              <div class="font-mono">
-                <p class="text-xs text-cream/65">{{ formatDate(commit.date) }}</p>
-                <p class="text-[10px] text-cream/40">{{ formatRelative(commit.date) }}</p>
+              <!-- Message + Repo pill (when All) -->
+              <div class="relative z-10 sm:col-span-6 min-w-0 space-y-1">
+                <p class="text-sm text-cream/90 group-hover:text-cream leading-snug break-words transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5">
+                  {{ parseCommitType(commit.message).text }}
+                </p>
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono text-cream/45">
+                  <span v-if="selectedRepo === 'ALL'" class="text-cream/65">{{ commit.repo }}</span>
+                  <span v-if="selectedRepo === 'ALL'" class="text-cream/20">·</span>
+                  <span>{{ commit.author }}</span>
+                </div>
               </div>
-              <ArrowUpRight
-                :size="14"
-                :stroke-width="1.5"
-                class="text-cream/30 group-hover:text-cream group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0"
-              />
-            </div>
-          </a>
-        </div>
 
-        <!-- Empty Search Result -->
-        <div v-else class="px-5 py-12 text-center text-xs font-mono text-cream/45">
-          {{ t.github.noMatches }}
-        </div>
+              <!-- Date & External Icon -->
+              <div class="relative z-10 sm:col-span-3 flex items-center justify-between sm:justify-end gap-3 text-right shrink-0">
+                <div class="font-mono">
+                  <p class="text-xs text-cream/65">{{ formatDate(commit.date) }}</p>
+                  <p class="text-[10px] text-cream/40">{{ formatRelative(commit.date) }}</p>
+                </div>
+                <ArrowUpRight
+                  :size="14"
+                  :stroke-width="1.5"
+                  class="text-cream/30 group-hover:text-cream group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+                />
+              </div>
+            </a>
+          </div>
+
+          <!-- Empty Search Result -->
+          <div v-else key="empty" class="px-5 py-12 text-center text-xs font-mono text-cream/45">
+            {{ t.github.noMatches }}
+          </div>
+        </Transition>
 
         <!-- Footer: Show More / Less -->
         <div
@@ -380,4 +388,42 @@ function badgeClass(type) {
     </div>
   </div>
 </template>
+
+<style scoped>
+@keyframes commit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.commit-row {
+  animation: commit-rise var(--duration-fast) var(--ease-smooth-out) both;
+  animation-delay: calc(var(--row-idx, 0) * var(--duration-stagger));
+}
+
+.commit-swap-enter-active,
+.commit-swap-leave-active {
+  transition: opacity var(--duration-quick) var(--ease-smooth-out), filter var(--duration-quick) ease;
+}
+.commit-swap-enter-from,
+.commit-swap-leave-to {
+  opacity: 0;
+  filter: blur(var(--blur-small));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commit-row,
+  .commit-swap-enter-active,
+  .commit-swap-leave-active {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+}
+</style>
 
