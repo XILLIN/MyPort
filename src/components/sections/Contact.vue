@@ -23,7 +23,6 @@ const form = ref({ name: '', email: '', message: '' })
 let observer
 let copyTimer
 
-// transitions.dev 33-text-morph helper
 function morphLabel(el, next) {
   if (!el || isReducedMotion()) {
     if (el) el.textContent = next
@@ -136,19 +135,20 @@ function resetForm() {
 </script>
 
 <template>
-  <section id="contact" class="py-20 sm:py-28 lg:py-28 font-hn text-cream">
+  <section id="contact" class="py-20 sm:py-28 lg:py-32 font-hn text-cream">
     <div class="editorial-shell">
-      <div :class="['editorial-rule h-0.5 w-full bg-cream mb-12 lg:mb-14', visible && 'is-visible']" />
+      <div :class="['editorial-rule h-0.5 w-full bg-cream/90 mb-12 lg:mb-16', visible && 'is-visible']" />
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12">
-        <!-- Left Index Column -->
+        <!-- Left Index Rail -->
         <div class="lg:col-span-3 2xl:col-span-2">
-          <div class="sticky top-24 space-y-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-cream/55">
-              {{ t.contact.index }}
+          <div class="sticky top-24 space-y-4">
+            <span class="block font-mono text-xs text-cream-muted tracking-wider">06</span>
+            <p class="text-sm font-medium text-cream">
+              {{ t.nav.message }}
             </p>
-            <div class="hidden lg:block pt-5 border-t border-cream/15 space-y-1.5 font-mono text-xs text-cream/40">
-              <p class="inline-flex items-center gap-2 text-cream/65">
+            <div class="hidden lg:block pt-3 border-t border-cream/15 space-y-1.5 text-xs text-cream-muted">
+              <p class="inline-flex items-center gap-2 text-cream-soft font-mono">
                 <span class="relative flex h-1.5 w-1.5">
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cream opacity-60" />
                   <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-cream" />
@@ -160,34 +160,33 @@ function resetForm() {
           </div>
         </div>
 
-        <!-- Right Content Column -->
-        <div class="lg:col-span-9 2xl:col-span-10 space-y-14 lg:space-y-18">
+        <!-- Right Content Area -->
+        <div class="lg:col-span-9 2xl:col-span-10 space-y-16">
           <div :class="['editorial-reveal space-y-7', visible && 'is-visible']">
-            <h2 class="text-3xl sm:text-5xl xl:text-[3.4rem] font-normal leading-[1.1] tracking-[-0.02em] text-cream max-w-5xl">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.16] tracking-[-0.02em] text-cream max-w-4xl">
               {{ t.contact.headline }}
             </h2>
 
-            <div class="flex flex-wrap items-baseline gap-x-8 gap-y-3">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href="mailto:inter2546@gmail.com"
-                class="text-2xl sm:text-4xl font-normal tracking-[-0.01em] text-cream border-b border-cream/35 pb-1 transition-opacity duration-250 hover:opacity-65"
+                class="text-2xl sm:text-3xl lg:text-4xl font-medium tracking-[-0.01em] text-cream border-b border-cream/40 pb-1 transition-opacity duration-200 hover:opacity-75"
               >
                 inter2546@gmail.com
               </a>
 
-              <!-- Text Morph + Icon Swap Copy Button -->
               <button
                 type="button"
                 @click="copyEmail"
                 @pointermove="onMagneticMove($event, 0.2)"
                 @pointerleave="onMagneticLeave"
-                class="magnetic-el inline-flex items-center gap-2 cursor-pointer font-mono text-xs uppercase tracking-[0.18em] border border-cream/20 px-3 py-1.5 transition-colors duration-200"
-                :class="copied ? 'border-cream bg-cream text-[#0a0a0a]' : 'text-cream/70 hover:border-cream/55 hover:text-cream'"
+                class="magnetic-el inline-flex items-center gap-2 cursor-pointer text-xs font-medium border px-3.5 py-2 transition-colors duration-200"
+                :class="copied ? 'border-cream bg-cream text-[#0a0a0a]' : 'border-cream/25 text-cream-soft hover:border-cream hover:text-cream'"
               >
                 <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center">
                   <Transition name="icon-swap" mode="out-in">
                     <Check v-if="copied" key="check" :size="14" :stroke-width="1.8" />
-                    <Copy v-else key="copy" :size="14" :stroke-width="1.5" />
+                    <Copy v-else key="copy" :size="14" :stroke-width="1.6" />
                   </Transition>
                 </span>
                 <span ref="copyLabelRef" class="t-morph">{{ t.contact.copyEmail }}</span>
@@ -198,52 +197,44 @@ function resetForm() {
           <!-- Two-Column Channels & Editorial Form -->
           <div
             :class="['editorial-reveal grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-12 pt-10 border-t border-cream/15', visible && 'is-visible']"
-            style="transition-delay: 120ms"
+            style="transition-delay: 100ms"
           >
-            <!-- Direct Channels with Spotlight Hover -->
+            <!-- Direct Channels -->
             <div class="md:col-span-5 space-y-5">
-              <p class="text-xs uppercase tracking-[0.2em] text-cream/50">
+              <h3 class="text-base font-medium text-cream">
                 {{ t.contact.directLabel }}
-              </p>
+              </h3>
 
-              <ul class="border-t border-cream/15">
-                <li
-                  v-for="ch in channels"
-                  :key="ch.label"
-                  class="border-b border-cream/15"
-                >
+              <ul class="border-t border-cream/15 divide-y divide-cream/12">
+                <li v-for="ch in channels" :key="ch.label">
                   <a
                     :href="ch.href"
                     :target="ch.href.startsWith('http') ? '_blank' : undefined"
                     :rel="ch.href.startsWith('http') ? 'noopener noreferrer' : undefined"
                     @pointermove="onSpotlightMove"
-                    class="spot-surface group flex items-center justify-between py-4 px-3 -mx-3 transition-colors duration-200"
+                    class="spot-surface group flex items-center justify-between py-4 px-3 -mx-3"
                   >
                     <div class="relative z-10">
-                      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-cream/50">
-                        {{ ch.label }}
-                      </p>
-                      <p class="text-base text-cream mt-0.5 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
-                        {{ ch.value }}
-                      </p>
+                      <p class="font-mono text-xs text-cream-muted">{{ ch.label }}</p>
+                      <p class="text-base font-medium text-cream mt-0.5">{{ ch.value }}</p>
                     </div>
                     <ArrowUpRight
                       :size="18"
-                      :stroke-width="1.5"
-                      class="relative z-10 text-cream/60 transition-transform duration-200 group-hover:text-cream group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      :stroke-width="1.6"
+                      class="relative z-10 text-cream-muted transition-transform duration-200 group-hover:text-cream group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />
                   </a>
                 </li>
               </ul>
             </div>
 
-            <!-- Editorial Message Form with Animated Focus Lines & Success Check -->
+            <!-- Message Form -->
             <div class="md:col-span-7 space-y-5">
-              <p class="text-xs uppercase tracking-[0.2em] text-cream/50">
+              <h3 class="text-base font-medium text-cream">
                 {{ t.contact.formLabel }}
-              </p>
+              </h3>
 
-              <div v-if="sent" class="py-10 px-6 border border-cream/25 bg-[#121210] space-y-5">
+              <div v-if="sent" class="p-8 border border-cream/25 bg-[#131311] space-y-5">
                 <div class="flex items-center gap-4">
                   <span
                     ref="checkWrapRef"
@@ -262,19 +253,19 @@ function resetForm() {
                       />
                     </svg>
                   </span>
-                  <p class="text-2xl font-normal text-cream">
+                  <p class="text-2xl font-medium text-cream">
                     {{ t.contact.sentTitle }}
                   </p>
                 </div>
 
-                <p class="text-sm text-cream/65 leading-relaxed">
+                <p class="text-[15px] text-cream-soft leading-relaxed">
                   {{ t.contact.sentBody }}
                 </p>
 
                 <button
                   type="button"
                   @click="resetForm"
-                  class="mt-2 cursor-pointer font-mono text-xs uppercase tracking-[0.18em] text-cream border-b border-cream/40 pb-0.5 transition-opacity duration-200 hover:opacity-60"
+                  class="mt-2 cursor-pointer text-sm font-medium text-cream border-b border-cream/45 pb-0.5 hover:opacity-75"
                 >
                   {{ t.contact.sendAnother }}
                 </button>
@@ -283,7 +274,7 @@ function resetForm() {
               <form v-else @submit.prevent="submitForm" class="space-y-7">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div class="field-wrap relative">
-                    <label for="contact-name" class="block text-xs uppercase tracking-[0.18em] text-cream/50 mb-2">
+                    <label for="contact-name" class="block text-sm font-medium text-cream-soft mb-2">
                       {{ t.contact.nameLabel }}
                     </label>
                     <input
@@ -292,13 +283,13 @@ function resetForm() {
                       type="text"
                       required
                       :placeholder="t.contact.namePlaceholder"
-                      class="field-input w-full bg-transparent border-b border-cream/25 py-3 text-base text-cream placeholder-cream/30 focus:outline-none"
+                      class="w-full bg-transparent border-b border-cream/25 py-3 text-base text-cream placeholder-cream-muted/70 focus:outline-none"
                     />
                     <span aria-hidden="true" class="field-line" />
                   </div>
 
                   <div class="field-wrap relative">
-                    <label for="contact-email" class="block text-xs uppercase tracking-[0.18em] text-cream/50 mb-2">
+                    <label for="contact-email" class="block text-sm font-medium text-cream-soft mb-2">
                       {{ t.contact.emailLabel }}
                     </label>
                     <input
@@ -307,14 +298,14 @@ function resetForm() {
                       type="email"
                       required
                       :placeholder="t.contact.emailPlaceholder"
-                      class="field-input w-full bg-transparent border-b border-cream/25 py-3 text-base text-cream placeholder-cream/30 focus:outline-none"
+                      class="w-full bg-transparent border-b border-cream/25 py-3 text-base text-cream placeholder-cream-muted/70 focus:outline-none"
                     />
                     <span aria-hidden="true" class="field-line" />
                   </div>
                 </div>
 
                 <div class="field-wrap relative">
-                  <label for="contact-message" class="block text-xs uppercase tracking-[0.18em] text-cream/50 mb-2">
+                  <label for="contact-message" class="block text-sm font-medium text-cream-soft mb-2">
                     {{ t.contact.messageLabel }}
                   </label>
                   <textarea
@@ -323,7 +314,7 @@ function resetForm() {
                     required
                     rows="4"
                     :placeholder="t.contact.messagePlaceholder"
-                    class="field-input w-full bg-transparent border-b border-cream/25 py-3 text-base text-cream placeholder-cream/30 focus:outline-none resize-none"
+                    class="w-full bg-transparent border-b border-cream/25 py-3 text-base text-cream placeholder-cream-muted/70 focus:outline-none resize-none"
                   />
                   <span aria-hidden="true" class="field-line" />
                 </div>
@@ -333,7 +324,7 @@ function resetForm() {
                     type="submit"
                     @pointermove="onMagneticMove($event, 0.2)"
                     @pointerleave="onMagneticLeave"
-                    class="magnetic-el cursor-pointer border border-cream px-8 py-3.5 text-xs uppercase tracking-[0.2em] text-cream hover:bg-cream hover:text-[#0a0a0a]"
+                    class="magnetic-el cursor-pointer bg-cream text-[#0a0a0a] font-medium px-8 py-3.5 text-sm transition-opacity duration-200 hover:opacity-85"
                   >
                     {{ t.contact.submit }}
                   </button>
@@ -348,14 +339,13 @@ function resetForm() {
 </template>
 
 <style scoped>
-/* Animated center-out focus underline */
 .field-line {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5px;
-  background: #efeee9;
+  height: 2px;
+  background: #f5f4ef;
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--duration-fast) var(--ease-smooth-out);
@@ -366,16 +356,11 @@ function resetForm() {
   transform: scaleX(1);
 }
 
-/* Icon swap cross-blur (transitions.dev 09-icon-swap) */
 .icon-swap-enter-active,
 .icon-swap-leave-active {
   transition: opacity var(--duration-quick) ease, transform var(--duration-quick) var(--ease-smooth-out), filter var(--duration-quick) ease;
 }
-.icon-swap-enter-from {
-  opacity: 0;
-  transform: scale(0.75);
-  filter: blur(var(--blur-small));
-}
+.icon-swap-enter-from,
 .icon-swap-leave-to {
   opacity: 0;
   transform: scale(0.75);
@@ -385,7 +370,7 @@ function resetForm() {
 input:-webkit-autofill,
 textarea:-webkit-autofill {
   box-shadow: 0 0 0 1000px #0a0a0a inset !important;
-  -webkit-text-fill-color: #efeee9 !important;
+  -webkit-text-fill-color: #f5f4ef !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

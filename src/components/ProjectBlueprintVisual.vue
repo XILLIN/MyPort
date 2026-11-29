@@ -122,47 +122,47 @@ async function copyTerminal() {
   <div v-if="blueprint" class="border border-cream/20 bg-[#0b0b0a] overflow-hidden">
     <!-- Top Blueprint Header & Interactive View Tabs -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-b border-cream/15 bg-[#111110]">
-      <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-cream/55 min-w-0">
+      <div class="flex items-center gap-2 font-mono text-xs text-cream-soft min-w-0">
         <span class="inline-block h-1.5 w-1.5 rounded-full bg-cream shrink-0" />
         <span class="truncate">{{ blueprint.protocol }}</span>
       </div>
 
-      <div class="inline-flex flex-wrap items-center gap-1 border border-cream/15 bg-[#0a0a0a] p-0.5 font-mono text-[10px] uppercase tracking-[0.14em] self-start sm:self-auto shrink-0">
+      <div class="inline-flex flex-wrap items-center gap-1 border border-cream/20 bg-[#0a0a0a] p-0.5 font-mono text-xs self-start sm:self-auto shrink-0">
         <button
           v-if="diagramSrc"
           type="button"
           @click="switchTab('diagram')"
           class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 transition-colors duration-200"
-          :class="activeTab === 'diagram' ? 'bg-cream text-[#0a0a0a]' : 'text-cream/60 hover:text-cream'"
+          :class="activeTab === 'diagram' ? 'bg-cream text-[#0a0a0a] font-medium' : 'text-cream-soft hover:text-cream'"
         >
-          <Layers :size="12" :stroke-width="1.6" />
+          <Layers :size="13" :stroke-width="1.6" />
           <span>{{ isTh ? 'แผนผัง SVG' : 'Blueprint' }}</span>
         </button>
         <button
           type="button"
           @click="switchTab('flow')"
           class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 transition-colors duration-200"
-          :class="activeTab === 'flow' ? 'bg-cream text-[#0a0a0a]' : 'text-cream/60 hover:text-cream'"
+          :class="activeTab === 'flow' ? 'bg-cream text-[#0a0a0a] font-medium' : 'text-cream-soft hover:text-cream'"
         >
-          <GitCommitHorizontal :size="12" :stroke-width="1.6" />
+          <GitCommitHorizontal :size="13" :stroke-width="1.6" />
           <span>{{ isTh ? 'ลำดับระบบ' : 'Flow' }}</span>
         </button>
         <button
           type="button"
           @click="switchTab('telemetry')"
           class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 transition-colors duration-200"
-          :class="activeTab === 'telemetry' ? 'bg-cream text-[#0a0a0a]' : 'text-cream/60 hover:text-cream'"
+          :class="activeTab === 'telemetry' ? 'bg-cream text-[#0a0a0a] font-medium' : 'text-cream-soft hover:text-cream'"
         >
-          <Activity :size="12" :stroke-width="1.6" />
+          <Activity :size="13" :stroke-width="1.6" />
           <span>{{ isTh ? 'ประสิทธิภาพ' : 'Metrics' }}</span>
         </button>
         <button
           type="button"
           @click="switchTab('terminal')"
           class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1 transition-colors duration-200"
-          :class="activeTab === 'terminal' ? 'bg-cream text-[#0a0a0a]' : 'text-cream/60 hover:text-cream'"
+          :class="activeTab === 'terminal' ? 'bg-cream text-[#0a0a0a] font-medium' : 'text-cream-soft hover:text-cream'"
         >
-          <Terminal :size="12" :stroke-width="1.6" />
+          <Terminal :size="13" :stroke-width="1.6" />
           <span>{{ isTh ? 'โค้ด / Log' : 'Terminal' }}</span>
         </button>
       </div>
@@ -263,14 +263,14 @@ async function copyTerminal() {
         <!-- Live Node Inspector Bar -->
         <div
           v-if="selectedNode"
-          class="border border-cream/15 bg-[#121210] px-4 py-3 flex items-start gap-3 text-xs"
+          class="border border-cream/20 bg-[#131311] px-4 py-3.5 flex items-start gap-3 text-sm"
         >
-          <Cpu :size="14" :stroke-width="1.5" class="text-cream/65 shrink-0 mt-0.5" />
-          <div class="space-y-0.5 min-w-0">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-cream/55">
+          <Cpu :size="16" :stroke-width="1.6" class="text-cream-soft shrink-0 mt-0.5" />
+          <div class="space-y-1 min-w-0">
+            <p class="font-mono text-xs text-cream-muted">
               {{ selectedNode.layer }} // {{ selectedNode.label }}
             </p>
-            <p class="text-cream/85 leading-relaxed">
+            <p class="text-cream leading-relaxed">
               {{ isTh ? selectedNode.detailTh : selectedNode.detailEn }}
             </p>
           </div>
@@ -279,19 +279,19 @@ async function copyTerminal() {
 
       <!-- TAB 2: Performance Telemetry & System Specs -->
       <div v-else-if="activeTab === 'telemetry'" key="telemetry" class="bp-grid p-4 sm:p-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div
             v-for="(m, idx) in blueprint.metrics"
             :key="m.label"
-            class="border border-cream/15 bg-[#121210] p-3.5 space-y-2.5"
+            class="border border-cream/20 bg-[#131311] p-4 space-y-2.5"
           >
             <div class="flex items-baseline justify-between gap-2 font-mono">
-              <span class="text-[10px] uppercase tracking-[0.16em] text-cream/45">{{ m.label }}</span>
-              <span class="text-xs text-cream">{{ m.value }}</span>
+              <span class="text-xs text-cream-muted">{{ m.label }}</span>
+              <span class="text-sm font-medium text-cream">{{ m.value }}</span>
             </div>
-            <div class="h-1 w-full bg-cream/10 overflow-hidden">
+            <div class="h-1.5 w-full bg-cream/10 overflow-hidden">
               <div
-                class="metric-bar h-full bg-cream/80"
+                class="metric-bar h-full bg-cream/85"
                 :style="{ width: `${m.fill}%`, animationDelay: `${idx * 60}ms` }"
               />
             </div>
@@ -301,24 +301,24 @@ async function copyTerminal() {
 
       <!-- TAB 3: Sanitized Terminal Log / Exports Contract -->
       <div v-else key="terminal" class="bg-[#080807]">
-        <div class="flex items-center justify-between px-4 py-2 border-b border-cream/10 font-mono text-[10px] text-cream/45">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-cream/12 font-mono text-xs text-cream-muted">
           <span>{{ blueprint.terminalTitle }}</span>
           <button
             type="button"
             @click="copyTerminal"
-            class="inline-flex items-center gap-1 cursor-pointer uppercase tracking-[0.14em] text-cream/60 hover:text-cream transition-colors"
+            class="inline-flex items-center gap-1.5 cursor-pointer text-cream-soft hover:text-cream transition-colors"
           >
-            <Check v-if="copied" :size="11" :stroke-width="1.8" />
-            <Copy v-else :size="11" :stroke-width="1.5" />
+            <Check v-if="copied" :size="12" :stroke-width="1.8" />
+            <Copy v-else :size="12" :stroke-width="1.6" />
             <span>{{ copied ? (isTh ? 'คัดลอกแล้ว' : 'Copied') : (isTh ? 'คัดลอก' : 'Copy') }}</span>
           </button>
         </div>
 
-        <pre class="p-4 overflow-x-auto font-mono text-[11px] sm:text-xs leading-relaxed text-cream/80"><code><span
+        <pre class="p-4 overflow-x-auto font-mono text-xs sm:text-[13px] leading-[1.7] text-cream-soft"><code><span
           v-for="(line, i) in blueprint.terminalLines"
           :key="i"
           class="block"
-        ><span class="inline-block w-6 select-none text-cream/25">{{ String(i + 1).padStart(2, '0') }}</span>{{ line }}</span></code></pre>
+        ><span class="inline-block w-7 select-none text-cream-muted/60">{{ String(i + 1).padStart(2, '0') }}</span>{{ line }}</span></code></pre>
       </div>
     </Transition>
 

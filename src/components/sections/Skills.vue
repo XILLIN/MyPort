@@ -160,64 +160,64 @@ function isHighlighted(skill) {
 </script>
 
 <template>
-  <section id="skills" class="py-20 sm:py-28 lg:py-28 font-hn text-cream">
+  <section id="skills" class="py-20 sm:py-28 lg:py-32 font-hn text-cream">
     <div class="editorial-shell">
-      <div :class="['editorial-rule h-0.5 w-full bg-cream mb-12 lg:mb-14', visible && 'is-visible']" />
+      <div :class="['editorial-rule h-0.5 w-full bg-cream/90 mb-12 lg:mb-16', visible && 'is-visible']" />
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12">
-        <!-- Left Index Column -->
+        <!-- Left Index Rail -->
         <div class="lg:col-span-3 2xl:col-span-2">
-          <div class="sticky top-24 space-y-6">
-            <p class="text-xs uppercase tracking-[0.2em] text-cream/55">
-              {{ t.skills.index }}
+          <div class="sticky top-24 space-y-4">
+            <span class="block font-mono text-xs text-cream-muted tracking-wider">04</span>
+            <p class="text-sm font-medium text-cream">
+              {{ t.nav.skills }}
             </p>
-            <div class="hidden lg:block pt-5 border-t border-cream/15 space-y-2 font-mono text-[11px] text-cream/40">
-              <p>{{ categories.length }} Domains · {{ totalEntries }} {{ t.skills.entries }}</p>
-              <p class="text-cream/30">CORE / PRACTICE / PROJECT</p>
-            </div>
+            <p class="hidden lg:block text-xs text-cream-muted pt-3 border-t border-cream/15 font-mono">
+              {{ categories.length }} Domains · {{ totalEntries }} {{ t.skills.entries }}
+            </p>
           </div>
         </div>
 
-        <!-- Right Content Column -->
+        <!-- Right Content Area -->
         <div class="lg:col-span-9 2xl:col-span-10 space-y-14 lg:space-y-16">
           <div :class="['editorial-reveal', visible && 'is-visible']">
-            <h2 class="text-3xl sm:text-5xl xl:text-[3.4rem] font-normal leading-[1.1] tracking-[-0.02em] text-cream max-w-5xl">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.16] tracking-[-0.02em] text-cream max-w-4xl">
               {{ t.skills.headline }}
             </h2>
           </div>
 
-          <!-- Primary Specialization Band (Spotlight Surface) -->
+          <!-- Primary Specialization Highlight -->
           <div
             @pointermove="onSpotlightMove"
-            :class="['spot-surface editorial-reveal border-y border-cream/35 py-7 lg:py-9 px-3 -mx-3 grid grid-cols-1 md:grid-cols-12 gap-y-4 md:gap-x-8', visible && 'is-visible']"
-            style="transition-delay: 80ms"
+            :class="['spot-surface editorial-reveal border-y border-cream/30 py-8 px-4 -mx-4 grid grid-cols-1 md:grid-cols-12 gap-y-4 md:gap-x-8', visible && 'is-visible']"
+            style="transition-delay: 70ms"
           >
-            <div class="md:col-span-4 space-y-1.5">
-              <p class="text-xs uppercase tracking-[0.2em] text-cream/50">
+            <div class="relative z-10 md:col-span-4 space-y-2">
+              <p class="text-xs font-medium text-cream-muted">
                 {{ t.skills.specLabel }}
               </p>
-              <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-cream pt-1">
-                &mdash; {{ t.skills.activeFocus }}
-              </p>
+              <span class="inline-block font-mono text-xs text-cream bg-cream/[0.08] border border-cream/25 px-2.5 py-0.5">
+                {{ t.skills.activeFocus }}
+              </span>
             </div>
-            <div class="md:col-span-8 space-y-2.5">
-              <h3 class="text-2xl sm:text-3xl font-normal text-cream">
+            <div class="relative z-10 md:col-span-8 space-y-2.5">
+              <h3 class="text-2xl sm:text-3xl font-medium text-cream">
                 {{ t.skills.specTitle }}
               </h3>
-              <p class="text-sm sm:text-[15px] leading-relaxed text-cream/70">
+              <p class="text-[15px] sm:text-base leading-[1.75] text-cream-soft">
                 {{ t.skills.specDesc }}
               </p>
             </div>
           </div>
 
-          <!-- Sliding Pill Filter Bar (transitions.dev 16-tabs-sliding) -->
+          <!-- Clean Sliding Pill Filter Bar -->
           <div
             :class="['editorial-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-4', visible && 'is-visible']"
-            style="transition-delay: 140ms"
+            style="transition-delay: 120ms"
           >
             <div
               role="tablist"
-              class="relative inline-flex flex-wrap items-center gap-1 border border-cream/20 bg-[#111110] p-1 font-mono text-xs uppercase tracking-[0.16em]"
+              class="relative inline-flex flex-wrap items-center gap-1 border border-cream/20 bg-[#121210] p-1 text-xs font-medium"
             >
               <span
                 ref="pillRef"
@@ -232,62 +232,63 @@ function isHighlighted(skill) {
                 role="tab"
                 :aria-selected="activeFilter === f.key"
                 @click="selectFilter(f.key)"
-                class="relative z-10 cursor-pointer px-3.5 py-1.5 transition-colors duration-250"
-                :class="activeFilter === f.key ? 'text-[#0a0a0a]' : 'text-cream/55 hover:text-cream'"
+                class="relative z-10 cursor-pointer px-4 py-1.5 transition-colors duration-200"
+                :class="activeFilter === f.key ? 'text-[#0a0a0a]' : 'text-cream-soft hover:text-cream'"
               >
                 {{ f.label }}
               </button>
             </div>
 
             <Transition name="desc-swap" mode="out-in">
-              <p v-if="activeFilterDescription" :key="activeFilter" class="font-mono text-xs text-cream/60">
+              <p v-if="activeFilterDescription" :key="activeFilter" class="text-sm text-cream-soft">
                 {{ activeFilterDescription }}
               </p>
             </Transition>
           </div>
 
-          <!-- 2x2 Desktop Editorial Matrix with Spotlight & Springy Skill Chips -->
+          <!-- 2x2 Clean High-Contrast Capability Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 border-t border-l border-cream/15">
             <article
               v-for="(cat, idx) in categories"
               :key="cat.id"
               @pointermove="onSpotlightMove"
               :class="[
-                'spot-surface editorial-reveal p-6 sm:p-8 border-r border-b border-cream/15 flex flex-col justify-between gap-6',
+                'spot-surface editorial-reveal p-7 sm:p-8 border-r border-b border-cream/15 flex flex-col justify-between gap-6',
                 visible && 'is-visible',
               ]"
-              :style="{ transitionDelay: `${160 + idx * 60}ms` }"
+              :style="{ transitionDelay: `${150 + idx * 50}ms` }"
             >
               <div class="relative z-10 space-y-1.5">
                 <div class="flex items-baseline justify-between gap-3">
                   <div class="flex items-baseline gap-3">
-                    <span class="font-mono text-xs text-cream/40">{{ cat.id }}</span>
-                    <h3 class="text-xl font-normal text-cream">
+                    <span class="font-mono text-xs text-cream-muted">{{ cat.id }}</span>
+                    <h3 class="text-xl font-medium text-cream">
                       {{ cat.label }}
                     </h3>
                   </div>
-                  <span class="font-mono text-[11px] text-cream/35">{{ cat.skills.length }}</span>
+                  <span class="font-mono text-xs text-cream-muted">{{ cat.skills.length }}</span>
                 </div>
-                <p class="text-xs text-cream/50 pl-7">
+                <p class="text-sm text-cream-muted pl-7">
                   {{ cat.description }}
                 </p>
               </div>
 
-              <ul class="relative z-10 flex flex-wrap gap-2 pt-3 border-t border-cream/10">
+              <ul class="relative z-10 flex flex-wrap gap-2.5 pt-4 border-t border-cream/12">
                 <li
                   v-for="skill in cat.skills"
                   :key="skill.name"
-                  class="skill-chip inline-flex items-baseline gap-2 border px-2.5 py-1 text-sm cursor-default"
+                  class="skill-chip inline-flex items-center gap-2 border px-3 py-1.5 text-sm cursor-default"
                   :class="
                     isHighlighted(skill)
-                      ? 'opacity-100 border-cream/25 text-cream bg-cream/[0.03] hover:border-cream/70 hover:bg-cream/[0.09]'
+                      ? 'opacity-100 border-cream/25 text-cream bg-cream/[0.04] hover:border-cream/70 hover:bg-cream/[0.1]'
                       : 'opacity-20 border-cream/10 text-cream'
                   "
                 >
+                  <span
+                    class="inline-block h-1.5 w-1.5 rounded-full"
+                    :class="skill.type === 'CORE' ? 'bg-cream' : 'bg-cream/45'"
+                  />
                   <span>{{ skill.name }}</span>
-                  <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-cream/45">
-                    {{ skill.type }}
-                  </span>
                 </li>
               </ul>
             </article>
@@ -308,10 +309,9 @@ function isHighlighted(skill) {
   will-change: transform, width;
 }
 
-/* Hover-in snappy smooth-out, hover-out playful bounce settle */
 .skill-chip {
   transition:
-    transform 420ms var(--ease-bounce-strong),
+    transform 400ms var(--ease-bounce-strong),
     opacity var(--duration-fast) var(--ease-smooth-out),
     border-color var(--duration-fast) ease,
     background-color var(--duration-fast) ease;
@@ -331,16 +331,8 @@ function isHighlighted(skill) {
 .desc-swap-leave-active {
   transition: opacity var(--duration-quick) ease, filter var(--duration-quick) ease, transform var(--duration-quick) var(--ease-smooth-out);
 }
-.desc-swap-enter-from {
-  opacity: 0;
-  filter: blur(var(--blur-small));
-  transform: translateY(4px);
-}
-.desc-swap-leave-to {
-  opacity: 0;
-  filter: blur(var(--blur-small));
-  transform: translateY(-4px);
-}
+.desc-swap-enter-from { opacity: 0; filter: blur(var(--blur-small)); transform: translateY(4px); }
+.desc-swap-leave-to { opacity: 0; filter: blur(var(--blur-small)); transform: translateY(-4px); }
 
 @media (prefers-reduced-motion: reduce) {
   .skill-pill,

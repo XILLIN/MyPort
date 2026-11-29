@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-vue-next'
 import { useI18n } from '../../composables/useI18n'
-import { useTactile, onSpotlightMove } from '../../composables/useTactile'
+import { useTactile, onSpotlightMove, onTiltMove, onTiltLeave } from '../../composables/useTactile'
 import ProjectBlueprintVisual from '../ProjectBlueprintVisual.vue'
 
 const { t, isTh } = useI18n()
@@ -23,43 +23,11 @@ const { soundEnabled, playTactileSound: playSound } = useTactile()
 
 const visible = ref(false)
 const openFolderId = ref(null)
-const viewMode = ref('spread') // 'spread' | 'grid'
+const viewMode = ref('grid') // Default upright 'grid' for instant readability, toggleable to playful 'spread'
 const dealVersion = ref(0)
 const activeDocIndex = ref(null)
-const hoveredDocIdx = ref(null)
 
 let observer
-
-function getReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-// 3D pointer-tracked tilt + glare (bound to outer flat wrapper to prevent hover flicker)
-function handleTiltMove(e, maxDeg = 10) {
-  if (getReducedMotion()) return
-  const wrapper = e.currentTarget
-  const card = wrapper.querySelector('.tilt-surface')
-  if (!card) return
-  const r = wrapper.getBoundingClientRect()
-  const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
-  const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
-  wrapper.classList.add('is-hover')
-  card.classList.add('is-tilting')
-  card.style.setProperty('--tilt-ry', `${((px - 0.5) * maxDeg).toFixed(2)}deg`)
-  card.style.setProperty('--tilt-rx', `${((0.5 - py) * maxDeg).toFixed(2)}deg`)
-  card.style.setProperty('--tilt-gx', `${(px * 100).toFixed(1)}%`)
-  card.style.setProperty('--tilt-gy', `${(py * 100).toFixed(1)}%`)
-}
-
-function handleTiltLeave(e) {
-  const wrapper = e.currentTarget
-  const card = wrapper.querySelector('.tilt-surface')
-  wrapper.classList.remove('is-hover')
-  if (!card) return
-  card.classList.remove('is-tilting')
-  card.style.setProperty('--tilt-rx', '0deg')
-  card.style.setProperty('--tilt-ry', '0deg')
-}
 
 onMounted(() => {
   const el = document.getElementById('experience')
@@ -90,28 +58,27 @@ const experiences = computed(() => [
   {
     id: 'fivem',
     index: '01',
-    code: 'CASE-01',
-    stamp: 'FIVEM / ESX',
+    code: 'CASE 01',
     company: isTh.value ? 'การพัฒนา FiveM และ ESX' : 'FiveM & ESX Development',
     role: isTh.value
       ? 'นักพัฒนาระบบ Backend และ Gameplay Systems'
       : 'Backend & Gameplay Systems Developer',
     period: isTh.value ? 'พัฒนาร่วมกับทีม' : 'Collaborative Development',
     desc: isTh.value
-      ? 'ร่วมพัฒนากับนักพัฒนาคนอื่นในโปรเจกต์เซิร์ฟเวอร์ FiveM โดยโฟกัสหลักที่การเขียน Backend ด้วย Lua, ระบบเกมเพลย์ และการปรับแต่งเฟรมเวิร์ก ESX รับผิดชอบการวางตรรกะฝั่งเซิร์ฟเวอร์และไคลเอนต์ควบคู่กับทีมที่ดูแลด้าน UI/UX'
-      : 'Collaborate with other developers on FiveM server projects, primarily focusing on Lua backend development, gameplay systems, and ESX framework modifications. Responsible for implementing and refining server-side and client-side logic alongside teammates handling UI/UX.',
+      ? 'พัฒนาสคริปต์ฝั่งเซิร์ฟเวอร์และเกมเพลย์บน FiveM (Lua 5.4 / ESX) ควบคู่กับทีม UI โดยเน้นความเสถียร ความปลอดภัย และลดภาระฝั่งไคลเอนต์'
+      : 'Build server-side Lua 5.4 gameplay systems and ESX modules alongside UI teammates, prioritizing stability, security, and minimal client overhead.',
     highlights: isTh.value
       ? [
-          'พัฒนาและปรับแต่งสคริปต์ Lua สำหรับระบบเกมเพลย์ทั้งฝั่งเซิร์ฟเวอร์และไคลเอนต์',
-          'ดัดแปลงและต่อยอด Resource บนฐาน ESX ให้ตรงตามความต้องการของโปรเจกต์',
-          'ออกแบบตรรกะเกมเพลย์ การจัดการ Event และการสื่อสารระหว่าง Client–Server',
-          'วิเคราะห์จุดคอขวดด้านประสิทธิภาพและลดการประมวลผลที่ไม่จำเป็นฝั่งไคลเอนต์',
+          'เขียนและปรับแต่งระบบเกมเพลย์ฝั่ง Server–Client ด้วย Lua 5.4',
+          'ดัดแปลง ESX Legacy และวางโครงสร้าง Resource แบบโมดูลาร์',
+          'รีดประสิทธิภาพฝั่งไคลเอนต์ให้อยู่ระดับ 0.00–0.01ms resmon',
+          'ออกแบบการตรวจสอบสิทธิ์และป้องกัน Exploit ฝั่งเซิร์ฟเวอร์',
         ]
       : [
-          'Develop and modify Lua scripts for server and client gameplay systems.',
-          'Customize and extend ESX-based resources to meet project requirements.',
-          'Implement gameplay logic, event handling, and client-server communication.',
-          'Investigate performance bottlenecks and reduce unnecessary client-side processing.',
+          'Build server-authoritative Lua 5.4 gameplay and event pipelines.',
+          'Customize ESX Legacy into clean, modular resources.',
+          'Profile and keep client overhead down to 0.00–0.01ms resmon.',
+          'Harden server-side checks against gameplay exploits.',
         ],
     stack: ['Lua 5.4', 'FiveM', 'ESX Legacy', 'OneSync', 'ox_lib', 'oxmysql'],
     documents: [
@@ -147,7 +114,7 @@ const experiences = computed(() => [
         status: isTh.value ? 'มีแผนผัง SVG' : 'SVG Blueprint',
         metric: 'Zero-Handle · 0.01ms',
         summary: isTh.value
-          ? 'ระบบ Anti-Cheat 5 ขั้นตอนครบวงจร: SYN Launcher (Tauri v2), Rust Ring-3 SAC-Core (ไม่เปิด Handle เกม), WSS HMAC-SHA256, Axum Risk Engine และ syn_guard/watcher (0.01ms)'
+          ? 'ระบบ Anti-Cheat 5 ขั้นตอนครบวงจร: SYN Launcher (Tauri v2), Rust Ring-3 SAC-Core (ไม่เปิด Handle เกม), WSS HMAC-SHA256, Axum Risk Engine และ syn_guard/watcher'
           : 'Full 5-stage anti-cheat pipeline: Tauri v2 SYN Launcher, Zero-Handle Rust Ring-3 SAC-Core, HMAC-SHA256 WSS tunnel, Axum risk authority, and 0.01ms FXServer enforcement.',
         points: isTh.value
           ? [
@@ -211,28 +178,27 @@ const experiences = computed(() => [
   {
     id: 'web',
     index: '02',
-    code: 'CASE-02',
-    stamp: 'WEB / NUI',
+    code: 'CASE 02',
     company: isTh.value ? 'การพัฒนาเว็บและ Backend' : 'Web & Backend Development',
     role: isTh.value
       ? 'เว็บแอปพลิเคชัน Full-Stack และ Interactive UI'
       : 'Full-Stack Applications & Interactive UI',
     period: isTh.value ? 'โปรเจกต์ต่อเนื่อง' : 'Ongoing Projects',
     desc: isTh.value
-      ? 'พัฒนาเว็บแอปพลิเคชันแบบ Full-Stack, หน้าต่าง NUI สมัยใหม่ และโปรแกรมยูทิลิตี้บนเดสก์ท็อป ตั้งแต่แพลตฟอร์มจองโต๊ะร้านอาหาร 2 ภาษาด้วย Next.js, Better Auth และ MongoDB ไปจนถึงสมาร์ทโฟน Svelte 5 และเครื่องมือ Python'
-      : 'Build full-stack web applications, modern NUI frontends, and desktop utilities — from bilingual Next.js reservation platforms with Better Auth and MongoDB to Svelte 5 smartphones and Python tools.',
+      ? 'สร้างเว็บ Full-Stack, อินเทอร์เฟซ NUI และแอปเดสก์ท็อป — ตั้งแต่ระบบจองร้านอาหาร Next.js + MongoDB, สมาร์ทโฟน Svelte 5 จนถึง Launcher ด้วย Tauri v2 และเครื่องมือ Python'
+      : 'Ship full-stack web platforms, NUI interfaces, and desktop apps — from Next.js + MongoDB booking systems to Svelte 5 NUI, Tauri v2, and Python utilities.',
     highlights: isTh.value
       ? [
-          'สร้างแอปพลิเคชัน Full-Stack ด้วย Next.js App Router, TypeScript, Vue.js และ Svelte 5',
-          'พัฒนาระบบยืนยันตัวตนด้วย Session, การตรวจสิทธิ์ตามบทบาท และแดชบอร์ดวิเคราะห์ข้อมูล',
-          'สร้างอินเทอร์เฟซ FiveM NUI และเว็บที่ลื่นไหลพร้อมระบบ Design Tokens',
-          'พัฒนาโปรแกรมยูทิลิตี้บน Windows ด้วย Python (CustomTkinter, ระบบอัตโนมัติ MIDI)',
+          'เว็บ Full-Stack ด้วย Next.js, TypeScript, Vue 3 และ Svelte 5',
+          'ระบบ Auth, Role Guards และแดชบอร์ดด้วย Better Auth + MongoDB',
+          'แอปเดสก์ท็อปด้วย Tauri v2 (Rust) และ Python (CustomTkinter)',
+          'ตรวจสอบโค้ดด้วย Zod, Vitest และ Playwright E2E',
         ]
       : [
-          'Build full-stack applications using Next.js App Router, TypeScript, Vue.js, and Svelte 5.',
-          'Implement session authentication, role guards, and analytics dashboards with Better Auth & MongoDB.',
-          'Engineer responsive FiveM NUI interfaces and modern editorial web applications.',
-          'Develop Windows desktop utilities in Python (CustomTkinter, MIDI automation).',
+          'Full-stack apps with Next.js, TypeScript, Vue 3, and Svelte 5.',
+          'Session auth, role guards & analytics via Better Auth + MongoDB.',
+          'Desktop tools in Tauri v2 (Rust) and Python (CustomTkinter).',
+          'Payload validation & QA with Zod, Vitest, and Playwright E2E.',
         ],
     stack: ['Next.js', 'TypeScript', 'Svelte 5', 'Vue.js', 'MongoDB', 'Python'],
     documents: [
@@ -311,26 +277,25 @@ const experiences = computed(() => [
   {
     id: 'linux',
     index: '03',
-    code: 'CASE-03',
-    stamp: 'LINUX / OPS',
+    code: 'CASE 03',
     company: isTh.value ? 'การดูแลระบบ Linux และเซิร์ฟเวอร์' : 'Linux & Server Administration',
     role: isTh.value
       ? 'การตั้งค่าเซิร์ฟเวอร์และการแก้ไขปัญหา'
       : 'Server Configuration & Troubleshooting',
     period: isTh.value ? 'ปฏิบัติงานจริง' : 'Hands-on Practice',
     desc: isTh.value
-      ? 'สะสมประสบการณ์ภาคปฏิบัติในการตั้งค่าสภาพแวดล้อมเซิร์ฟเวอร์ Linux รวมถึงการไล่ตรวจสอบและแก้ไขปัญหาทั้งฝั่งเซิร์ฟเวอร์เกมและโครงสร้างพื้นฐานสำหรับการพัฒนา'
-      : 'Build practical experience configuring Linux server environments and troubleshooting issues across game-server operations and development infrastructure.',
+      ? 'ดูแลและปรับจูนสภาพแวดล้อม Linux สำหรับเซิร์ฟเวอร์เกมและงานพัฒนา ครอบคลุมพอร์ต เครือข่าย การ Deploy และความปลอดภัยพื้นฐาน'
+      : 'Configure and maintain Linux server environments for game hosts and dev ops — covering networking, deployment, and security hygiene.',
     highlights: isTh.value
       ? [
-          'ตั้งค่าและดูแลสภาพแวดล้อมโฮสติ้งบนระบบปฏิบัติการ Linux',
-          'จัดการ Resource, Service และการตั้งค่าต่างๆ ของเซิร์ฟเวอร์สำหรับงานพัฒนา',
-          'ศึกษาด้านระบบเครือข่าย ขั้นตอนการ Deploy และความปลอดภัยในการปฏิบัติการ',
+          'ดูแลโฮสติ้ง Linux, systemd service และฐานข้อมูล MySQL 8',
+          'จัดการพอร์ต ไฟร์วอลล์ และแยกไฟล์สื่อผ่าน HTTP CDN',
+          'วางขั้นตอน Deploy ด้วย Git และติดตาม Log แก้ปัญหาหน้างาน',
         ]
       : [
-          'Configure and maintain Linux-based hosting environments.',
-          'Manage development resources, services, and server configurations.',
-          'Explore networking, deployment workflows, and operational security.',
+          'Manage Linux hosting, systemd services, and MySQL 8 pools.',
+          'Configure ports, firewall rules, and external HTTP CDN offloading.',
+          'Streamline Git deployments and live incident troubleshooting.',
         ],
     stack: ['Linux', 'CLI', 'Networking', 'Deployment', 'Security'],
     documents: [
@@ -442,7 +407,6 @@ function handleKeydown(e) {
 
 function toggleFolder(id) {
   activeDocIndex.value = null
-  hoveredDocIdx.value = null
   if (openFolderId.value === id) {
     openFolderId.value = null
     playSound('click')
@@ -480,16 +444,15 @@ function stepDoc(delta) {
 function getFanStyle(idx, total) {
   const center = (total - 1) / 2
   const offset = idx - center
-  // Desk spread resting organic tilt vs clean grid 0deg
-  const deskAngles = total === 4 ? [-2.2, 1.1, -1.3, 2.1] : [-2.0, 0.8, 1.9]
-  const deskY = total === 4 ? [8, -4, 4, -6] : [6, -6, 6]
+  const deskAngles = total === 4 ? [-1.8, 0.9, -1.0, 1.7] : [-1.6, 0.6, 1.5]
+  const deskY = total === 4 ? [6, -3, 3, -4] : [5, -4, 5]
   const restRot = viewMode.value === 'spread' ? (deskAngles[idx] ?? 0) : 0
   const restY = viewMode.value === 'spread' ? (deskY[idx] ?? 0) : 0
 
   return {
     '--doc-index': idx,
-    '--fan-x': `${Math.round(-offset * 85)}px`,
-    '--fan-rot': `${(offset * -7).toFixed(1)}deg`,
+    '--fan-x': `${Math.round(-offset * 70)}px`,
+    '--fan-rot': `${(offset * -5).toFixed(1)}deg`,
     '--rest-rot': `${restRot}deg`,
     '--rest-y': `${restY}px`,
   }
@@ -499,120 +462,111 @@ const communities = computed(() => [
   {
     company: 'RERUN Community',
     role: isTh.value
-      ? 'โปรเจกต์คอมมูนิตี้และเซิร์ฟเวอร์ FiveM'
-      : 'FiveM Community & Server Project',
+      ? 'โปรเจกต์เซิร์ฟเวอร์และคอมมูนิตี้ FiveM'
+      : 'FiveM Server & Community Project',
     period: isTh.value ? '2026 — ปัจจุบัน' : '2026 — Present',
     status: isTh.value ? 'กำลังพัฒนา' : 'In Development',
     desc: isTh.value
-      ? 'พัฒนาโปรเจกต์คอมมูนิตี้ FiveM ที่เน้นโครงสร้างระบบเซิร์ฟเวอร์ที่ทำงานสอดประสานกัน ประสบการณ์เกมเพลย์ที่ตอบสนองดี และบรรยากาศที่เป็นมิตรต่อผู้เล่น'
-      : 'Developing a FiveM community project focused on cohesive server systems, responsive gameplay experiences, and a welcoming environment.',
+      ? 'วางโครงสร้างเซิร์ฟเวอร์ FiveM ที่เน้นความลื่นไหล เสถียร และยุติธรรม ด้วยสคริปต์ 19 โมดูลและระบบความปลอดภัยที่พัฒนาเอง'
+      : 'Building a fast, fair FiveM community server backed by 19 modular syn_* resources and a custom Rust security stack.',
     highlights: isTh.value
       ? [
-          'วางสถาปัตยกรรมพื้นฐานด้านเทคนิคของเซิร์ฟเวอร์ทั้งหมด',
-          'ออกแบบระบบเกมเพลย์และโครงสร้าง Resource แบบโมดูลาร์',
-          'นำบทเรียนจากประสบการณ์การพัฒนา FiveM ตลอดหลายปีมาประยุกต์ใช้จริง',
+          'ออกแบบโครงสร้างเซิร์ฟเวอร์แบบแยกหมวดหมู่ดูแลง่าย',
+          'พัฒนาชุดระบบความปลอดภัย คอมแบต และคิวเชื่อมต่อเองทั้งหมด',
         ]
       : [
-          'Architecting the technical foundation of the server.',
-          'Designing gameplay systems and modular resource architecture.',
-          'Applying lessons from years of FiveM development experience.',
+          'Modular bracket architecture built for clean updates.',
+          'In-house anti-cheat, combat engine, and 11-stage queue.',
         ],
-    stack: ['FiveM', 'Gameplay Systems', 'Server Development', 'Community Building'],
+    stack: ['FiveM', 'Rust / SAC', 'Modular Systems', 'Community'],
   },
   {
     company: 'SynOrigin',
-    role: isTh.value ? 'แบรนด์เทคนิคส่วนตัว' : 'Personal Technical Brand',
+    role: isTh.value ? 'แบรนด์งานพัฒนาส่วนตัว' : 'Personal Engineering Brand',
     period: isTh.value ? '2025 — ปัจจุบัน' : '2025 — Present',
     status: null,
     desc: isTh.value
-      ? 'ก่อตั้งแบรนด์ส่วนตัวเพื่อสะท้อนความสนใจด้านเทคนิคและงานพัฒนาอิสระ ใช้เป็นพื้นที่หลักสำหรับจัดระเบียบและนำเสนอผลงานซอฟต์แวร์ต่างๆ'
-      : 'Established a personal brand representing my technical interests and independent development work — a foundation for organizing and presenting software projects.',
+      ? 'พื้นที่รวบรวมโปรเจกต์ Backend, เครื่องมือความปลอดภัย และงานทดลองซอฟต์แวร์อิสระทั้งหมดของผม'
+      : 'Home for my independent backend systems, security tooling, and software experiments.',
     highlights: [],
-    stack: ['Personal Brand', 'Software Engineering', 'Systems'],
+    stack: ['Backend', 'Security', 'Systems Engineering'],
   },
 ])
 </script>
 
 <template>
-  <section id="experience" class="py-20 sm:py-28 lg:py-28 font-hn text-cream">
+  <section id="experience" class="py-20 sm:py-28 lg:py-32 font-hn text-cream">
     <div class="editorial-shell">
-      <div :class="['editorial-rule h-0.5 w-full bg-cream mb-12 lg:mb-14', visible && 'is-visible']" />
+      <div :class="['editorial-rule h-0.5 w-full bg-cream/90 mb-12 lg:mb-16', visible && 'is-visible']" />
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12">
-        <!-- Left Index Column -->
+        <!-- Left Index Rail -->
         <div class="lg:col-span-3 2xl:col-span-2">
-          <div class="sticky top-24 space-y-6">
-            <p class="text-xs uppercase tracking-[0.2em] text-cream/55">
-              {{ t.experience.index }}
+          <div class="sticky top-24 space-y-4">
+            <span class="block font-mono text-xs text-cream-muted tracking-wider">02</span>
+            <p class="text-sm font-medium text-cream">
+              {{ t.nav.experience }}
             </p>
-            <div class="hidden lg:block pt-5 border-t border-cream/15 space-y-1.5 font-mono text-xs text-cream/40">
-              <p>{{ experiences.length }} {{ isTh ? 'แฟ้มผลงาน' : 'Portfolio Folders' }}</p>
-              <p>{{ communities.length }} {{ isTh ? 'โปรเจกต์และแบรนด์' : 'Initiatives' }}</p>
-            </div>
-            <!-- Quick folder jump buttons in left rail on desktop -->
-            <div class="hidden lg:flex flex-col gap-2 pt-4 border-t border-cream/10">
+            <div class="hidden lg:flex flex-col gap-2 pt-4 border-t border-cream/15">
               <button
                 v-for="f in experiences"
                 :key="`rail-${f.id}`"
                 type="button"
                 @click="toggleFolder(f.id)"
-                class="text-left cursor-pointer font-mono text-[11px] transition-colors flex items-center justify-between gap-2"
-                :class="openFolderId === f.id ? 'text-cream' : 'text-cream/40 hover:text-cream/80'"
+                class="text-left cursor-pointer text-xs py-1 transition-colors flex items-center justify-between gap-2"
+                :class="openFolderId === f.id ? 'text-cream font-medium' : 'text-cream-muted hover:text-cream'"
               >
                 <span>{{ f.code }}</span>
-                <span class="text-[10px]">{{ openFolderId === f.id ? 'OPEN' : `${f.documents.length}D` }}</span>
+                <span class="font-mono text-[11px]">{{ openFolderId === f.id ? 'OPEN' : `${f.documents.length}` }}</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Right Content Column -->
-        <div class="lg:col-span-9 2xl:col-span-10 space-y-16 lg:space-y-20">
+        <!-- Right Content Area -->
+        <div class="lg:col-span-9 2xl:col-span-10 space-y-16 lg:space-y-22">
           <div :class="['editorial-reveal', visible && 'is-visible']">
-            <h2 class="text-3xl sm:text-5xl xl:text-[3.4rem] font-normal leading-[1.1] tracking-[-0.02em] text-cream max-w-5xl">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.16] tracking-[-0.02em] text-cream max-w-4xl">
               {{ t.experience.headline }}
             </h2>
           </div>
 
-          <!-- Development Practice — Interactive 3D Portfolio Folders -->
-          <div :class="['editorial-reveal space-y-8', visible && 'is-visible']" style="transition-delay: 100ms">
+          <!-- Development Practice — Clean 3D Portfolio Folders -->
+          <div :class="['editorial-reveal space-y-8', visible && 'is-visible']" style="transition-delay: 80ms">
             <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <p class="text-xs uppercase tracking-[0.2em] text-cream/50">
+              <div class="space-y-1">
+                <h3 class="text-base font-medium text-cream">
                   {{ t.experience.devHeading }}
-                </p>
-                <span class="hidden sm:inline text-cream/20">/</span>
-                <p class="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.14em] text-cream/45">
+                </h3>
+                <p class="text-sm text-cream-muted">
                   {{
                     openFolderId
-                      ? (isTh ? 'คลิกแฟ้มเดิมเพื่อปิด · ชี้และคลิกเอกสารเพื่อสำรวจ' : 'Click active folder to close · Hover & click sheets to explore')
-                      : (isTh ? 'ชี้แฟ้มเพื่อแง้มดู · คลิกเพื่อกระจายเอกสาร' : 'Hover to peek inside · Click to fan out documents')
+                      ? (isTh ? 'คลิกที่เอกสารแต่ละใบเพื่ออ่านรายละเอียดเต็ม หรือคลิกแฟ้มเดิมเพื่อปิด' : 'Click any sheet below to read full notes, or click the active folder to close.')
+                      : (isTh ? 'เลือกคลิกที่แฟ้มเพื่อกางดูเอกสารผลงานในแต่ละสายงาน' : 'Select a folder below to fan out project documents by track.')
                   }}
                 </p>
               </div>
 
-              <!-- Tactile Sound Toggle -->
               <button
                 type="button"
                 @click="soundEnabled = !soundEnabled; if (soundEnabled) playSound('click')"
-                class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-[11px] uppercase tracking-[0.16em] border border-cream/20 px-2.5 py-1 transition-colors duration-200"
-                :class="soundEnabled ? 'text-cream/85 hover:border-cream/50' : 'text-cream/35 border-cream/10 hover:text-cream/65'"
-                :title="isTh ? 'เปิด/ปิดเสียงเอฟเฟกต์กระดาษ' : 'Toggle subtle paper SFX'"
+                class="inline-flex items-center gap-2 cursor-pointer font-mono text-xs border border-cream/20 px-3 py-1.5 transition-colors duration-200"
+                :class="soundEnabled ? 'text-cream hover:border-cream/60' : 'text-cream-muted border-cream/15 hover:text-cream'"
               >
-                <Volume2 v-if="soundEnabled" :size="13" :stroke-width="1.5" />
-                <VolumeX v-else :size="13" :stroke-width="1.5" />
+                <Volume2 v-if="soundEnabled" :size="14" :stroke-width="1.6" />
+                <VolumeX v-else :size="14" :stroke-width="1.6" />
                 <span>SFX {{ soundEnabled ? 'ON' : 'OFF' }}</span>
               </button>
             </div>
 
-            <!-- 3-Column 3D Archival Folder Shelf -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9 pt-6">
+            <!-- 3-Column Clean 3D Folder Shelf -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8 pt-4">
               <div
                 v-for="folder in experiences"
                 :key="folder.id"
                 class="t-tilt folder-wrapper"
-                @pointermove="handleTiltMove($event, 8)"
-                @pointerleave="handleTiltLeave"
+                @pointermove="onTiltMove($event, 7)"
+                @pointerleave="onTiltLeave"
               >
                 <button
                   type="button"
@@ -621,133 +575,76 @@ const communities = computed(() => [
                   class="folder-card group relative w-full text-left cursor-pointer focus:outline-none"
                   :class="openFolderId === folder.id && 'is-open'"
                 >
-                  <!-- Folder Top Archival Tab -->
+                  <!-- Clean Archival Tab -->
                   <div class="flex items-end justify-between pr-2 relative z-10">
-                    <div
-                      class="folder-tab inline-flex items-center gap-2 px-4 py-1.5 border-t border-l border-r text-[11px] font-mono uppercase tracking-[0.16em] transition-all duration-300"
+                    <span
+                      class="inline-flex items-center gap-2 px-4 py-1.5 border-t border-l border-r font-mono text-xs font-medium transition-colors duration-250"
                       :class="
                         openFolderId === folder.id
                           ? 'bg-cream text-[#0a0a0a] border-cream'
-                          : 'bg-[#171715] text-cream/70 border-cream/20 group-hover:border-cream/50 group-hover:text-cream'
+                          : 'bg-[#171715] text-cream-soft border-cream/20 group-hover:border-cream/55 group-hover:text-cream'
                       "
                     >
-                      <span
-                        class="inline-block h-1.5 w-1.5 rounded-full transition-colors"
-                        :class="openFolderId === folder.id ? 'bg-[#0a0a0a]' : 'bg-cream/40 group-hover:bg-cream'"
-                      />
-                      <span>{{ folder.code }}</span>
-                    </div>
-                    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-cream/45 pb-1">
-                      {{ folder.documents.length }} {{ isTh ? 'เอกสาร' : 'DOCS' }}
+                      {{ folder.code }}
+                    </span>
+                    <span class="font-mono text-xs text-cream-muted pb-1">
+                      {{ folder.documents.length }} {{ isTh ? 'เอกสาร' : 'docs' }}
                     </span>
                   </div>
 
-                  <!-- 3D Folder Pocket Assembly -->
+                  <!-- 3D Folder Assembly -->
                   <div class="folder-stage relative">
-                    <!-- Folder Back Plate -->
-                    <div
-                      aria-hidden="true"
-                      class="absolute inset-0 border border-cream/20 bg-[#0d0d0c]"
-                    />
+                    <div aria-hidden="true" class="absolute inset-0 border border-cream/20 bg-[#0d0d0c]" />
 
-                    <!-- 3 Labeled Mini-Document Sheets Peeking Out & Fanning on Hover! -->
-                    <div
-                      aria-hidden="true"
-                      class="folder-paper folder-paper-1 pointer-events-none absolute inset-x-5 top-0 h-16 border border-cream/25 bg-[#1e1d1a] px-3 pt-1.5 flex items-start justify-between font-mono text-[9px] text-cream/45"
-                    >
-                      <span>{{ folder.documents[0]?.docId }}</span>
-                      <span class="truncate max-w-[65%] opacity-70">{{ folder.documents[0]?.title }}</span>
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      class="folder-paper folder-paper-2 pointer-events-none absolute inset-x-3.5 top-0 h-16 border border-cream/35 bg-[#262521] px-3 pt-1.5 flex items-start justify-between font-mono text-[9px] text-cream/60"
-                    >
-                      <span>{{ folder.documents[1]?.docId }}</span>
-                      <span class="truncate max-w-[65%] opacity-75">{{ folder.documents[1]?.title }}</span>
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      class="folder-paper folder-paper-3 pointer-events-none absolute inset-x-2 top-0 h-16 border border-cream/45 bg-[#2f2e29] px-3 pt-1.5 flex items-start justify-between font-mono text-[9px] text-cream/75"
-                    >
-                      <span>{{ folder.documents[2]?.docId }}</span>
-                      <span class="truncate max-w-[65%] opacity-80">{{ folder.documents[2]?.title }}</span>
-                    </div>
+                    <!-- Clean Layered Paper Sheets Peeking Out (no cluttered tiny text) -->
+                    <div aria-hidden="true" class="folder-paper folder-paper-1 pointer-events-none absolute inset-x-5 top-0 h-12 border border-cream/20 bg-[#1d1c19]" />
+                    <div aria-hidden="true" class="folder-paper folder-paper-2 pointer-events-none absolute inset-x-3.5 top-0 h-12 border border-cream/30 bg-[#272622]" />
+                    <div aria-hidden="true" class="folder-paper folder-paper-3 pointer-events-none absolute inset-x-2 top-0 h-12 border border-cream/40 bg-[#32302b]" />
 
-                    <!-- 3D Hinged Front Cover with Cursor Glare -->
+                    <!-- Hinged Front Cover -->
                     <div
-                      class="folder-flap tilt-surface relative z-20 overflow-hidden border p-6 lg:p-7 min-h-[235px] flex flex-col justify-between gap-5"
+                      class="folder-flap tilt-surface relative z-20 overflow-hidden border p-6 lg:p-7 min-h-[225px] flex flex-col justify-between gap-6"
                       :class="
                         openFolderId === folder.id
-                          ? 'bg-[#1a1917] border-cream/80 shadow-[0_24px_48px_rgba(0,0,0,0.65)]'
-                          : 'bg-[#121210] border-cream/25 group-hover:border-cream/55 group-hover:bg-[#171614]'
+                          ? 'bg-[#1a1917] border-cream/85 shadow-[0_22px_44px_rgba(0,0,0,0.6)]'
+                          : 'bg-[#131311] border-cream/20 group-hover:border-cream/55 group-hover:bg-[#171614]'
                       "
                     >
-                      <!-- Cursor-tracked studio glare -->
                       <div aria-hidden="true" class="t-tilt-glare" />
-
-                      <!-- Subtle diagonal archival stamp watermark -->
-                      <span
-                        aria-hidden="true"
-                        class="folder-stamp pointer-events-none absolute right-4 bottom-12 font-mono text-[10px] uppercase tracking-[0.22em] border border-cream/15 px-2 py-0.5 text-cream/15 select-none"
-                      >
-                        {{ folder.stamp }}
-                      </span>
 
                       <div class="relative z-10 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-cream/45">
+                          <span class="text-xs text-cream-muted">
                             {{ folder.period }}
                           </span>
-                          <FolderOpen
-                            v-if="openFolderId === folder.id"
-                            :size="18"
-                            :stroke-width="1.5"
-                            class="text-cream shrink-0"
-                          />
-                          <Folder
-                            v-else
-                            :size="18"
-                            :stroke-width="1.5"
-                            class="text-cream/45 group-hover:text-cream transition-colors shrink-0"
-                          />
+                          <FolderOpen v-if="openFolderId === folder.id" :size="18" :stroke-width="1.6" class="text-cream shrink-0" />
+                          <Folder v-else :size="18" :stroke-width="1.6" class="text-cream-muted group-hover:text-cream transition-colors shrink-0" />
                         </div>
 
-                        <div>
-                          <h3 class="text-xl lg:text-[1.4rem] font-normal text-cream leading-snug">
+                        <div class="space-y-1.5">
+                          <h4 class="text-xl lg:text-[22px] font-medium text-cream leading-snug">
                             {{ folder.company }}
-                          </h3>
-                          <p class="text-xs sm:text-sm text-cream/60 mt-1 leading-relaxed">
+                          </h4>
+                          <p class="text-sm text-cream-soft leading-relaxed">
                             {{ folder.role }}
                           </p>
                         </div>
                       </div>
 
-                      <div class="relative z-10 space-y-4">
-                        <div class="flex flex-wrap gap-1.5">
-                          <span
-                            v-for="tech in folder.stack.slice(0, 4)"
-                            :key="tech"
-                            class="font-mono text-[10px] text-cream/60 border border-cream/15 px-1.5 py-0.5 bg-[#0a0a0a]/40"
-                          >
-                            {{ tech }}
-                          </span>
-                        </div>
-
-                        <div class="pt-3 border-t border-cream/15 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em]">
-                          <span :class="openFolderId === folder.id ? 'text-cream' : 'text-cream/55 group-hover:text-cream'">
-                            {{
-                              openFolderId === folder.id
-                                ? (isTh ? 'แฟ้มกำลังเปิดอยู่' : 'Folder Opened')
-                                : (isTh ? 'เปิดแฟ้มดูเอกสาร' : 'Open Folder')
-                            }}
-                          </span>
-                          <span
-                            class="inline-block transition-transform duration-300"
-                            :class="openFolderId === folder.id ? 'rotate-45 text-cream' : 'text-cream/45 group-hover:translate-x-1 group-hover:text-cream'"
-                          >
-                            {{ openFolderId === folder.id ? '+' : '→' }}
-                          </span>
-                        </div>
+                      <div class="relative z-10 pt-4 border-t border-cream/15 flex items-center justify-between text-sm font-medium">
+                        <span :class="openFolderId === folder.id ? 'text-cream' : 'text-cream-soft group-hover:text-cream'">
+                          {{
+                            openFolderId === folder.id
+                              ? (isTh ? 'กำลังเปิดแฟ้ม' : 'Folder open')
+                              : (isTh ? 'เปิดดูเอกสาร' : 'Open folder')
+                          }}
+                        </span>
+                        <span
+                          class="font-mono text-base transition-transform duration-250"
+                          :class="openFolderId === folder.id ? 'rotate-45 text-cream' : 'text-cream-muted group-hover:translate-x-1 group-hover:text-cream'"
+                        >
+                          {{ openFolderId === folder.id ? '+' : '→' }}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -755,285 +652,229 @@ const communities = computed(() => [
               </div>
             </div>
 
-            <!-- Opened Folder Dossier Workspace (Smooth Expand + Interactive Desk Spread) -->
+            <!-- Opened Folder Dossier Workspace -->
             <div class="dossier-drawer" :class="activeFolder && 'is-open'">
               <div class="dossier-drawer-inner">
                 <div
                   v-if="activeFolder"
                   :key="activeFolder.id"
-                  class="mt-3 border border-cream/30 bg-[#0e0e0d] relative overflow-hidden"
+                  class="mt-3 border border-cream/25 bg-[#10100f] p-6 sm:p-8 lg:p-10 space-y-8"
                 >
-                  <!-- Subtle drafting dot-grid desk surface -->
-                  <div aria-hidden="true" class="desk-dots pointer-events-none absolute inset-0 opacity-40" />
-
-                  <div class="relative z-10 p-6 sm:p-8 lg:p-10 space-y-8">
-                    <!-- Dossier Header & Interactive Control Bar -->
-                    <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-6 pb-6 border-b border-cream/15">
-                      <div class="space-y-3 max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-cream/55">
-                          <span class="bg-cream text-[#0a0a0a] px-2 py-0.5">{{ activeFolder.code }}</span>
-                          <span>{{ activeFolder.period }}</span>
-                          <span class="text-cream/25">/</span>
-                          <span>{{ activeFolder.documents.length }} {{ isTh ? 'เอกสารภายในแฟ้ม' : 'Documents Inside' }}</span>
-                        </div>
-
-                        <h3 class="text-2xl sm:text-3xl font-normal text-cream">
-                          {{ activeFolder.company }}
-                        </h3>
-
-                        <p class="text-sm sm:text-[15px] leading-relaxed text-cream/70">
-                          {{ activeFolder.desc }}
-                        </p>
+                  <!-- Dossier Header & Controls -->
+                  <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-6 pb-6 border-b border-cream/15">
+                    <div class="space-y-3 max-w-3xl">
+                      <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <span class="font-mono font-medium bg-cream text-[#0a0a0a] px-2.5 py-0.5">{{ activeFolder.code }}</span>
+                        <span class="text-cream-muted">{{ activeFolder.period }}</span>
+                        <span class="text-cream/25">·</span>
+                        <span class="text-cream-soft">{{ activeFolder.documents.length }} {{ isTh ? 'เอกสาร' : 'documents' }}</span>
                       </div>
 
-                      <!-- Interactive Toolbar: Spread/Grid Toggle + Re-deal + Close -->
-                      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                        <!-- Sliding Mode Switcher -->
-                        <div class="relative inline-flex items-center border border-cream/25 bg-[#0a0a0a] p-0.5 font-mono text-[11px] uppercase tracking-[0.14em]">
-                          <span
-                            aria-hidden="true"
-                            class="absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] bg-cream transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                            :class="viewMode === 'spread' ? 'translate-x-0' : 'translate-x-full'"
-                          />
-                          <button
-                            type="button"
-                            @click="setMode('spread')"
-                            class="relative z-10 inline-flex items-center gap-1.5 cursor-pointer px-3 py-1.5 transition-colors duration-200"
-                            :class="viewMode === 'spread' ? 'text-[#0a0a0a]' : 'text-cream/65 hover:text-cream'"
-                          >
-                            <Layers :size="12" :stroke-width="1.6" />
-                            <span>{{ isTh ? 'กางโต๊ะ' : 'Spread' }}</span>
-                          </button>
-                          <button
-                            type="button"
-                            @click="setMode('grid')"
-                            class="relative z-10 inline-flex items-center gap-1.5 cursor-pointer px-3 py-1.5 transition-colors duration-200"
-                            :class="viewMode === 'grid' ? 'text-[#0a0a0a]' : 'text-cream/65 hover:text-cream'"
-                          >
-                            <LayoutGrid :size="12" :stroke-width="1.6" />
-                            <span>{{ isTh ? 'ตาราง' : 'Grid' }}</span>
-                          </button>
-                        </div>
+                      <h4 class="text-2xl sm:text-3xl font-medium text-cream">
+                        {{ activeFolder.company }}
+                      </h4>
 
-                        <!-- Re-deal Animation Button -->
-                        <button
-                          type="button"
-                          @click="redealDocuments"
-                          class="inline-flex items-center gap-1.5 cursor-pointer border border-cream/25 bg-[#0a0a0a] px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cream/75 hover:border-cream hover:text-cream transition-colors"
-                        >
-                          <RotateCcw :size="12" :stroke-width="1.6" />
-                          <span>{{ isTh ? 'แจกใหม่' : 'Re-deal' }}</span>
-                        </button>
-
-                        <!-- Close Folder -->
-                        <button
-                          type="button"
-                          @click="toggleFolder(activeFolder.id)"
-                          class="inline-flex items-center gap-1.5 cursor-pointer border border-cream/25 bg-[#0a0a0a] px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cream/75 hover:border-cream hover:text-cream transition-colors"
-                        >
-                          <X :size="13" :stroke-width="1.6" />
-                          <span>{{ isTh ? 'ปิดแฟ้ม' : 'Close' }}</span>
-                        </button>
-                      </div>
+                      <p class="text-[15px] leading-[1.75] text-cream-soft">
+                        {{ activeFolder.desc }}
+                      </p>
                     </div>
 
-                    <!-- Fanned-Out Project Documents Desk -->
-                    <div class="py-2">
-                      <div class="flex items-center justify-between mb-6">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-cream/50">
-                          {{
-                            viewMode === 'spread'
-                              ? (isTh ? 'เอกสารที่กางกระจายบนโต๊ะ — ชี้เพื่อเอียง 3 มิติ · คลิกเพื่ออ่าน' : 'Desk Spread — Hover for 3D tilt · Click to inspect')
-                              : (isTh ? 'สารบัญเอกสารภายในแฟ้ม' : 'Aligned Dossier Grid')
-                          }}
-                        </p>
-                        <span class="hidden sm:inline font-mono text-[11px] text-cream/40">
-                          {{ activeFolder.documents.length }} {{ isTh ? 'แผ่น' : 'sheets' }}
-                        </span>
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <div class="relative inline-flex items-center border border-cream/25 bg-[#0a0a0a] p-0.5 text-xs font-medium">
+                        <span
+                          aria-hidden="true"
+                          class="absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] bg-cream transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          :class="viewMode === 'grid' ? 'translate-x-0' : 'translate-x-full'"
+                        />
+                        <button
+                          type="button"
+                          @click="setMode('grid')"
+                          class="relative z-10 inline-flex items-center gap-1.5 cursor-pointer px-3 py-1.5 transition-colors"
+                          :class="viewMode === 'grid' ? 'text-[#0a0a0a]' : 'text-cream-soft hover:text-cream'"
+                        >
+                          <LayoutGrid :size="13" :stroke-width="1.6" />
+                          <span>{{ isTh ? 'เรียงตรง' : 'Clean' }}</span>
+                        </button>
+                        <button
+                          type="button"
+                          @click="setMode('spread')"
+                          class="relative z-10 inline-flex items-center gap-1.5 cursor-pointer px-3 py-1.5 transition-colors"
+                          :class="viewMode === 'spread' ? 'text-[#0a0a0a]' : 'text-cream-soft hover:text-cream'"
+                        >
+                          <Layers :size="13" :stroke-width="1.6" />
+                          <span>{{ isTh ? 'กางเอียง' : 'Desk' }}</span>
+                        </button>
                       </div>
 
-                      <div
-                        :key="`${activeFolder.id}-${dealVersion}`"
-                        class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7"
-                        :class="activeFolder.documents.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-4'"
+                      <button
+                        type="button"
+                        @click="redealDocuments"
+                        class="inline-flex items-center gap-1.5 cursor-pointer border border-cream/25 bg-[#0a0a0a] px-3 py-2 text-xs font-medium text-cream-soft hover:border-cream hover:text-cream transition-colors"
                       >
-                        <div
-                          v-for="(doc, dIdx) in activeFolder.documents"
-                          :key="`${activeFolder.id}-${doc.docId}-${dealVersion}`"
-                          :style="getFanStyle(dIdx, activeFolder.documents.length)"
-                          class="t-tilt doc-fan-slot"
-                          :class="[
-                            viewMode === 'spread' && 'is-spread-mode',
-                            hoveredDocIdx !== null && hoveredDocIdx !== dIdx && 'is-dimmed',
-                          ]"
-                          @pointermove="handleTiltMove($event, 12)"
-                          @pointerenter="hoveredDocIdx = dIdx"
-                          @pointerleave="hoveredDocIdx = null; handleTiltLeave($event)"
-                        >
-                          <article
-                            @click="openDoc(dIdx)"
-                            class="doc-sheet tilt-surface group relative h-full cursor-pointer overflow-hidden border border-cream/25 bg-[#161513] p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
-                          >
-                            <!-- Cursor-tracked specular glare -->
-                            <div aria-hidden="true" class="t-tilt-glare" />
+                        <RotateCcw :size="13" :stroke-width="1.6" />
+                        <span>{{ isTh ? 'แจกใหม่' : 'Re-deal' }}</span>
+                      </button>
 
-                            <!-- Folded Paper Dog-Ear Corner -->
-                            <span
-                              aria-hidden="true"
-                              class="doc-dogear pointer-events-none absolute top-0 right-0 h-5 w-5 border-b border-l border-cream/25 bg-[#0e0e0d] transition-transform duration-300"
-                            />
-
-                            <div class="relative z-10 space-y-4">
-                              <!-- Sheet Meta Header -->
-                              <div class="flex items-center justify-between gap-2 pr-5 font-mono text-[10px] uppercase tracking-[0.16em] text-cream/50">
-                                <span class="inline-flex items-center gap-1.5 text-cream/85">
-                                  <FileText :size="12" :stroke-width="1.5" />
-                                  {{ doc.docId }}
-                                </span>
-                                <span class="border border-cream/25 px-1.5 py-0.5 text-cream/80 bg-[#0a0a0a]/50">
-                                  {{ doc.status }}
-                                </span>
-                              </div>
-
-                              <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-cream/45">
-                                  <span>{{ doc.tag }}</span>
-                                  <span class="text-cream/65">{{ doc.metric }}</span>
-                                </div>
-                                <h4 class="text-lg font-normal text-cream leading-snug">
-                                  {{ doc.title }}
-                                </h4>
-                              </div>
-
-                              <p class="text-xs sm:text-[13px] leading-relaxed text-cream/70">
-                                {{ doc.summary }}
-                              </p>
-
-                              <ul class="space-y-1.5 pt-2.5 border-t border-cream/10 text-xs leading-relaxed text-cream/60">
-                                <li
-                                  v-for="pt in doc.points.slice(0, 2)"
-                                  :key="pt"
-                                  class="flex items-baseline gap-2"
-                                >
-                                  <span class="text-cream/35 select-none">&mdash;</span>
-                                  <span>{{ pt }}</span>
-                                </li>
-                              </ul>
-                            </div>
-
-                            <!-- Sheet Footer -->
-                            <div class="relative z-10 pt-3 border-t border-cream/15 flex items-center justify-between gap-2">
-                              <div class="flex flex-wrap gap-1 min-w-0">
-                                <span
-                                  v-for="tech in doc.stack.slice(0, 2)"
-                                  :key="tech"
-                                  class="font-mono text-[10px] text-cream/55 border border-cream/15 px-1.5 py-0.5 bg-[#0a0a0a]/40"
-                                >
-                                  {{ tech }}
-                                </span>
-                              </div>
-                              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-cream/60 group-hover:text-cream inline-flex items-center gap-1 shrink-0">
-                                {{ isTh ? 'เปิดอ่าน' : 'Inspect' }}
-                                <ArrowUpRight
-                                  :size="12"
-                                  :stroke-width="1.5"
-                                  class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                />
-                              </span>
-                            </div>
-                          </article>
-                        </div>
-                      </div>
+                      <button
+                        type="button"
+                        @click="toggleFolder(activeFolder.id)"
+                        class="inline-flex items-center gap-1.5 cursor-pointer border border-cream/25 bg-[#0a0a0a] px-3 py-2 text-xs font-medium text-cream-soft hover:border-cream hover:text-cream transition-colors"
+                      >
+                        <X :size="14" :stroke-width="1.6" />
+                        <span>{{ isTh ? 'ปิดแฟ้ม' : 'Close' }}</span>
+                      </button>
                     </div>
+                  </div>
 
-                    <!-- Key Responsibilities Strip Inside Folder -->
-                    <div class="pt-6 border-t border-cream/15 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                      <div class="lg:col-span-4 space-y-2.5">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-cream/45">
-                          {{ isTh ? 'หน้าที่และขอบเขตงานหลัก' : 'Core Responsibilities' }}
-                        </p>
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                          <span
-                            v-for="tech in activeFolder.stack"
-                            :key="tech"
-                            class="font-mono text-[11px] text-cream/65 border border-cream/15 px-2 py-0.5 bg-[#0a0a0a]/50"
-                          >
-                            {{ tech }}
+                  <!-- Clean, Airy Fanned Document Sheets -->
+                  <div
+                    :key="`${activeFolder.id}-${dealVersion}`"
+                    class="grid grid-cols-1 md:grid-cols-2 gap-6"
+                    :class="activeFolder.documents.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'"
+                  >
+                    <div
+                      v-for="(doc, dIdx) in activeFolder.documents"
+                      :key="`${activeFolder.id}-${doc.docId}-${dealVersion}`"
+                      :style="getFanStyle(dIdx, activeFolder.documents.length)"
+                      class="t-tilt doc-fan-slot"
+                      :class="viewMode === 'spread' && 'is-spread-mode'"
+                      @pointermove="onTiltMove($event, 8)"
+                      @pointerleave="onTiltLeave"
+                    >
+                      <article
+                        @click="openDoc(dIdx)"
+                        class="doc-sheet tilt-surface group relative h-full cursor-pointer overflow-hidden border border-cream/20 bg-[#161513] p-6 sm:p-7 flex flex-col justify-between gap-6"
+                      >
+                        <div aria-hidden="true" class="t-tilt-glare" />
+
+                        <div class="relative z-10 space-y-4">
+                          <div class="flex items-center justify-between gap-3 text-xs">
+                            <span class="inline-flex items-center gap-1.5 font-mono text-cream-muted">
+                              <FileText :size="13" :stroke-width="1.6" />
+                              {{ doc.docId }} · {{ doc.tag }}
+                            </span>
+                            <span class="font-mono text-xs border border-cream/25 bg-[#0a0a0a]/60 px-2 py-0.5 text-cream">
+                              {{ doc.status }}
+                            </span>
+                          </div>
+
+                          <div class="space-y-2">
+                            <h5 class="text-xl font-medium text-cream leading-snug">
+                              {{ doc.title }}
+                            </h5>
+                            <p class="text-sm sm:text-[15px] leading-[1.7] text-cream-soft">
+                              {{ doc.summary }}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="relative z-10 pt-4 border-t border-cream/12 flex flex-wrap items-center justify-between gap-3">
+                          <div class="flex flex-wrap gap-1.5">
+                            <span
+                              v-for="tech in doc.stack.slice(0, 3)"
+                              :key="tech"
+                              class="font-mono text-xs text-cream-soft border border-cream/15 bg-[#0a0a0a]/45 px-2 py-0.5"
+                            >
+                              {{ tech }}
+                            </span>
+                          </div>
+
+                          <span class="text-xs font-medium text-cream inline-flex items-center gap-1 shrink-0">
+                            {{ isTh ? 'อ่านรายละเอียด' : 'Read notes' }}
+                            <ArrowUpRight :size="14" :stroke-width="1.6" class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </span>
                         </div>
-                      </div>
-
-                      <ul class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-sm leading-relaxed text-cream/65">
-                        <li
-                          v-for="highlight in activeFolder.highlights"
-                          :key="highlight"
-                          class="flex items-baseline gap-2.5"
-                        >
-                          <span class="text-cream/35 select-none shrink-0">&mdash;</span>
-                          <span>{{ highlight }}</span>
-                        </li>
-                      </ul>
+                      </article>
                     </div>
+                  </div>
+
+                  <!-- Clean Core Responsibilities Footer -->
+                  <div class="pt-6 border-t border-cream/15 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-4 space-y-3">
+                      <p class="text-sm font-medium text-cream">
+                        {{ isTh ? 'ขอบเขตงานและเทคโนโลยีหลัก' : 'Scope & Core Stack' }}
+                      </p>
+                      <div class="flex flex-wrap gap-1.5">
+                        <span
+                          v-for="tech in activeFolder.stack"
+                          :key="tech"
+                          class="font-mono text-xs text-cream-soft border border-cream/15 bg-[#0a0a0a]/50 px-2.5 py-0.5"
+                        >
+                          {{ tech }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <ul class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-sm leading-relaxed text-cream-soft">
+                      <li
+                        v-for="highlight in activeFolder.highlights"
+                        :key="highlight"
+                        class="flex items-baseline gap-2.5"
+                      >
+                        <span class="text-cream-muted select-none shrink-0">&mdash;</span>
+                        <span>{{ highlight }}</span>
+                      </li>
+                    </ul>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Initiatives & Community — Side-by-Side 2-Col Editorial Grid on Desktop -->
-          <div :class="['editorial-reveal', visible && 'is-visible']" style="transition-delay: 180ms">
-            <p class="text-xs uppercase tracking-[0.2em] text-cream/50 mb-6">
+          <!-- Initiatives & Community -->
+          <div :class="['editorial-reveal space-y-6', visible && 'is-visible']" style="transition-delay: 140ms">
+            <h3 class="text-base font-medium text-cream">
               {{ t.experience.communityHeading }}
-            </p>
+            </h3>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 border-t border-b border-cream/15 divide-y lg:divide-y-0 lg:divide-x divide-cream/15">
               <article
                 v-for="item in communities"
                 :key="item.company"
                 @pointermove="onSpotlightMove"
-                class="spot-surface py-8 lg:p-8 flex flex-col justify-between gap-6 transition-colors duration-200"
+                class="spot-surface py-8 lg:p-8 flex flex-col justify-between gap-6"
               >
-                <div class="space-y-4">
-                  <div class="flex items-baseline justify-between gap-3">
-                    <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-cream/45">
+                <div class="relative z-10 space-y-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="font-mono text-xs text-cream-muted">
                       {{ item.period }}
                     </span>
                     <span
                       v-if="item.status"
-                      class="font-mono text-[10px] uppercase tracking-[0.16em] text-cream border border-cream/30 px-2 py-0.5"
+                      class="font-mono text-xs text-cream bg-cream/[0.08] border border-cream/30 px-2.5 py-0.5"
                     >
                       {{ item.status }}
                     </span>
                   </div>
 
                   <div>
-                    <h3 class="text-2xl font-normal text-cream">
+                    <h4 class="text-2xl font-medium text-cream">
                       {{ item.company }}
-                    </h3>
-                    <p class="text-sm text-cream/65 mt-1">{{ item.role }}</p>
+                    </h4>
+                    <p class="text-sm text-cream-muted mt-1">{{ item.role }}</p>
                   </div>
 
-                  <p class="text-sm leading-relaxed text-cream/75">
+                  <p class="text-[15px] leading-[1.75] text-cream-soft">
                     {{ item.desc }}
                   </p>
 
-                  <ul v-if="item.highlights.length" class="space-y-1.5 text-sm leading-relaxed text-cream/65">
+                  <ul v-if="item.highlights.length" class="space-y-2 text-sm leading-relaxed text-cream-soft">
                     <li
                       v-for="h in item.highlights"
                       :key="h"
                       class="flex items-baseline gap-3"
                     >
-                      <span class="text-cream/35 select-none">&mdash;</span>
+                      <span class="text-cream-muted select-none">&mdash;</span>
                       <span>{{ h }}</span>
                     </li>
                   </ul>
                 </div>
 
-                <div class="pt-4 border-t border-cream/10 flex flex-wrap gap-1.5">
+                <div class="relative z-10 pt-4 border-t border-cream/12 flex flex-wrap gap-1.5">
                   <span
                     v-for="tech in item.stack"
                     :key="tech"
-                    class="font-mono text-[11px] text-cream/60 border border-cream/15 px-2 py-0.5"
+                    class="font-mono text-xs text-cream-soft border border-cream/15 px-2.5 py-0.5"
                   >
                     {{ tech }}
                   </span>
@@ -1045,7 +886,7 @@ const communities = computed(() => [
       </div>
     </div>
 
-    <!-- Document Reader Lightbox Modal with Prev/Next Sheet Flipping -->
+    <!-- Clean Document Reader Modal -->
     <Teleport to="body">
       <Transition name="doc-modal">
         <div
@@ -1056,20 +897,15 @@ const communities = computed(() => [
           :aria-label="selectedDoc.title"
           @click.self="activeDocIndex = null"
         >
-          <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="activeDocIndex = null" />
+          <div class="absolute inset-0 bg-black/82 backdrop-blur-sm" @click="activeDocIndex = null" />
 
-          <div class="doc-modal-card relative z-10 w-full max-w-3xl border border-cream/30 bg-[#141412] shadow-2xl overflow-hidden">
-            <!-- Modal Header -->
-            <div class="flex items-start justify-between gap-6 px-6 py-5 border-b border-cream/15 bg-[#10100e]">
+          <div class="doc-modal-card relative z-10 w-full max-w-3xl border border-cream/30 bg-[#141413] shadow-2xl overflow-hidden">
+            <div class="flex items-start justify-between gap-6 px-6 py-5 border-b border-cream/15 bg-[#10100f]">
               <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-cream/50">
-                  <span class="text-cream">{{ selectedDoc.folderCode }}</span>
-                  <span>/</span>
-                  <span>{{ selectedDoc.docId }}</span>
-                  <span>·</span>
-                  <span>{{ selectedDoc.tag }}</span>
-                </div>
-                <h3 class="text-xl sm:text-2xl font-normal text-cream">
+                <p class="font-mono text-xs text-cream-muted">
+                  {{ selectedDoc.folderCode }} / {{ selectedDoc.docId }} · {{ selectedDoc.tag }}
+                </p>
+                <h3 class="text-xl sm:text-2xl font-medium text-cream">
                   {{ selectedDoc.title }}
                 </h3>
               </div>
@@ -1078,37 +914,36 @@ const communities = computed(() => [
                 type="button"
                 @click="activeDocIndex = null"
                 :aria-label="isTh ? 'ปิดเอกสาร' : 'Close document'"
-                class="cursor-pointer p-1 text-cream/70 hover:text-cream transition-colors"
+                class="cursor-pointer p-1.5 text-cream-soft hover:text-cream transition-colors"
               >
-                <X :size="22" :stroke-width="1.5" />
+                <X :size="22" :stroke-width="1.6" />
               </button>
             </div>
 
-            <!-- Animated Sheet Body -->
             <Transition name="doc-swap" mode="out-in">
               <div :key="`${selectedDoc.folderCode}-${selectedDoc.docId}`" class="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto">
-                <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
-                  <span class="border border-cream/25 px-2 py-0.5 text-cream/85">{{ selectedDoc.status }}</span>
-                  <span class="text-cream/55">{{ selectedDoc.metric }}</span>
+                <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span class="font-mono border border-cream/30 bg-cream/[0.06] px-2.5 py-0.5 text-cream">{{ selectedDoc.status }}</span>
+                  <span class="font-mono text-cream-muted">{{ selectedDoc.metric }}</span>
                 </div>
 
                 <ProjectBlueprintVisual v-if="selectedDoc.blueprintId" :doc-id="selectedDoc.blueprintId" />
 
-                <p class="text-sm sm:text-base leading-relaxed text-cream/80">
+                <p class="text-[15px] sm:text-base leading-[1.8] text-cream-soft">
                   {{ selectedDoc.summary }}
                 </p>
 
                 <div class="space-y-3 pt-4 border-t border-cream/15">
-                  <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-cream/45">
+                  <p class="text-sm font-medium text-cream">
                     {{ isTh ? 'รายละเอียดและจุดเด่นทางเทคนิค' : 'Technical Notes & Highlights' }}
                   </p>
-                  <ul class="space-y-2 text-sm leading-relaxed text-cream/75">
+                  <ul class="space-y-2.5 text-[15px] leading-[1.7] text-cream-soft">
                     <li
                       v-for="pt in selectedDoc.points"
                       :key="pt"
                       class="flex items-baseline gap-3"
                     >
-                      <span class="text-cream/35 select-none">&mdash;</span>
+                      <span class="text-cream-muted select-none">&mdash;</span>
                       <span>{{ pt }}</span>
                     </li>
                   </ul>
@@ -1119,7 +954,7 @@ const communities = computed(() => [
                     <span
                       v-for="tech in selectedDoc.stack"
                       :key="tech"
-                      class="font-mono text-[11px] text-cream/70 border border-cream/15 px-2 py-0.5"
+                      class="font-mono text-xs text-cream-soft border border-cream/20 px-2.5 py-0.5"
                     >
                       {{ tech }}
                     </span>
@@ -1130,37 +965,36 @@ const communities = computed(() => [
                     :href="selectedDoc.link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-cream border-b border-cream/40 pb-0.5 hover:opacity-65 transition-opacity"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-cream border-b border-cream/50 pb-0.5 hover:opacity-75 transition-opacity"
                   >
                     <span>{{ selectedDoc.linkLabel }}</span>
-                    <ArrowUpRight :size="14" :stroke-width="1.5" />
+                    <ArrowUpRight :size="15" :stroke-width="1.6" />
                   </a>
                 </div>
               </div>
             </Transition>
 
-            <!-- Footer Prev / Next Sheet Controls -->
-            <div class="flex items-center justify-between gap-4 px-6 py-3.5 border-t border-cream/15 bg-[#10100e] font-mono text-xs">
+            <div class="flex items-center justify-between gap-4 px-6 py-4 border-t border-cream/15 bg-[#10100f] text-sm">
               <button
                 type="button"
                 @click="stepDoc(-1)"
-                class="inline-flex items-center gap-1.5 cursor-pointer uppercase tracking-[0.14em] text-cream/65 hover:text-cream transition-colors"
+                class="inline-flex items-center gap-1.5 cursor-pointer text-cream-soft hover:text-cream transition-colors"
               >
-                <ChevronLeft :size="15" :stroke-width="1.6" />
-                <span>{{ isTh ? 'แผ่นก่อนหน้า' : 'Prev' }}</span>
+                <ChevronLeft :size="16" :stroke-width="1.6" />
+                <span>{{ isTh ? 'แผ่นก่อนหน้า' : 'Previous' }}</span>
               </button>
 
-              <span class="text-cream/45 text-[11px] tracking-[0.18em]">
+              <span class="font-mono text-xs text-cream-muted">
                 {{ selectedDoc.index + 1 }} / {{ selectedDoc.total }}
               </span>
 
               <button
                 type="button"
                 @click="stepDoc(1)"
-                class="inline-flex items-center gap-1.5 cursor-pointer uppercase tracking-[0.14em] text-cream/65 hover:text-cream transition-colors"
+                class="inline-flex items-center gap-1.5 cursor-pointer text-cream-soft hover:text-cream transition-colors"
               >
                 <span>{{ isTh ? 'แผ่นถัดไป' : 'Next' }}</span>
-                <ChevronRight :size="15" :stroke-width="1.6" />
+                <ChevronRight :size="16" :stroke-width="1.6" />
               </button>
             </div>
           </div>
@@ -1171,103 +1005,63 @@ const communities = computed(() => [
 </template>
 
 <style scoped>
-/* Drafting dot-grid surface inside opened folder desk */
-.desk-dots {
-  background-image: radial-gradient(rgba(239, 238, 233, 0.14) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* 3D Folder Stage & Peeking Labeled Papers */
 .folder-stage {
   perspective: 1100px;
 }
 
 .folder-paper {
-  transform: translateY(-4px);
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 260ms ease;
+  transition: transform 420ms var(--ease-smooth-out), border-color 250ms ease;
   will-change: transform;
 }
+.folder-paper-1 { transform: translateY(-7px) rotate(-1deg); }
+.folder-paper-2 { transform: translateY(-4px) rotate(0.5deg); }
+.folder-paper-3 { transform: translateY(-2px); }
 
-.folder-paper-1 {
-  transform: translateY(-9px) rotate(-1.2deg);
-}
-.folder-paper-2 {
-  transform: translateY(-6px) rotate(0.6deg);
-}
-.folder-paper-3 {
-  transform: translateY(-3px) rotate(-0.3deg);
-}
-
-/* Playful paper fan-up on hover */
-.folder-card:hover .folder-paper-1 {
-  transform: translateY(-30px) translateX(-8px) rotate(-4.5deg);
-}
-.folder-card:hover .folder-paper-2 {
-  transform: translateY(-36px) rotate(0.8deg);
-}
-.folder-card:hover .folder-paper-3 {
-  transform: translateY(-28px) translateX(8px) rotate(4.2deg);
-}
-
-/* Opened folder: papers rise clearly out of pocket */
+.folder-card:hover .folder-paper-1,
 .folder-card.is-open .folder-paper-1 {
-  transform: translateY(-34px) translateX(-10px) rotate(-5.5deg);
+  transform: translateY(-24px) translateX(-6px) rotate(-3.5deg);
 }
+.folder-card:hover .folder-paper-2,
 .folder-card.is-open .folder-paper-2 {
-  transform: translateY(-42px) rotate(0.5deg);
+  transform: translateY(-30px) rotate(0.6deg);
 }
+.folder-card:hover .folder-paper-3,
 .folder-card.is-open .folder-paper-3 {
-  transform: translateY(-32px) translateX(10px) rotate(5deg);
+  transform: translateY(-22px) translateX(6px) rotate(3.5deg);
 }
 
-/* 3D Hinged Front Flap */
 .folder-flap {
   transform-origin: bottom center;
   transform:
     perspective(1000px)
     rotateX(var(--tilt-rx, 0deg))
     rotateY(var(--tilt-ry, 0deg));
-  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 250ms ease,
-              background-color 250ms ease,
-              box-shadow 350ms ease;
+  transition: transform 500ms var(--ease-smooth-out),
+              border-color 220ms ease,
+              background-color 220ms ease,
+              box-shadow 300ms ease;
   will-change: transform;
 }
 
 .folder-card:hover .folder-flap {
   transform:
     perspective(1000px)
-    rotateX(calc(-10deg + var(--tilt-rx, 0deg)))
+    rotateX(calc(-8deg + var(--tilt-rx, 0deg)))
     rotateY(var(--tilt-ry, 0deg));
 }
 
 .folder-card.is-open .folder-flap {
   transform:
     perspective(1000px)
-    rotateX(calc(-16deg + var(--tilt-rx, 0deg)))
+    rotateX(calc(-12deg + var(--tilt-rx, 0deg)))
     rotateY(var(--tilt-ry, 0deg));
 }
 
-.folder-stamp {
-  transform: rotate(-8deg);
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 300ms ease;
-}
-
-.folder-card:hover .folder-stamp,
-.folder-card.is-open .folder-stamp {
-  transform: rotate(-4deg) scale(1.06);
-  opacity: 0.7;
-}
-
-/* Smooth grid-rows drawer expansion for the opened folder workspace */
 .dossier-drawer {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 450ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 320ms ease;
+  transition: grid-template-rows 420ms var(--ease-smooth-out), opacity 280ms ease;
 }
 
 .dossier-drawer.is-open {
@@ -1280,12 +1074,11 @@ const communities = computed(() => [
   min-height: 0;
 }
 
-/* Staggered card-deal fan-out animation on the outer slot */
 @keyframes doc-fan-deal {
   0% {
     opacity: 0;
-    filter: blur(3px);
-    transform: translate3d(var(--fan-x, 0px), -42px, 0) rotate(var(--fan-rot, 0deg)) scale(0.88);
+    filter: blur(2px);
+    transform: translate3d(var(--fan-x, 0px), -32px, 0) rotate(var(--fan-rot, 0deg)) scale(0.92);
   }
   100% {
     opacity: 1;
@@ -1296,33 +1089,19 @@ const communities = computed(() => [
 
 .doc-fan-slot {
   position: relative;
-  animation: doc-fan-deal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--doc-index, 0) * 105ms + 50ms);
-  transition: opacity 280ms ease,
-              rotate 320ms cubic-bezier(0.22, 1, 0.36, 1),
-              translate 320ms cubic-bezier(0.22, 1, 0.36, 1),
-              scale 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: doc-fan-deal 480ms var(--ease-smooth-out) both;
+  animation-delay: calc(var(--doc-index, 0) * 85ms + 40ms);
+  transition: rotate 280ms var(--ease-smooth-out), translate 280ms var(--ease-smooth-out);
   will-change: transform, opacity, filter;
 }
 
-/* Hovering a sheet straightens it, lifts it forward, and softly dims sibling sheets */
-.doc-fan-slot.is-dimmed {
-  opacity: 0.65;
-}
-
 .doc-fan-slot:hover {
-  z-index: 30;
-  translate: 0 -10px;
-  scale: 1.03;
+  z-index: 20;
+  translate: 0 -6px;
 }
 
 .doc-fan-slot.is-spread-mode:hover {
   rotate: calc(var(--rest-rot, 0deg) * -1);
-}
-
-/* 3D Pointer-Tracked Tilt Surface (transitions.dev 19-card-tilt) */
-.t-tilt {
-  touch-action: manipulation;
 }
 
 .doc-sheet.tilt-surface {
@@ -1331,105 +1110,63 @@ const communities = computed(() => [
     rotateX(var(--tilt-rx, 0deg))
     rotateY(var(--tilt-ry, 0deg));
   transform-style: preserve-3d;
-  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 220ms ease,
-              background-color 220ms ease,
-              box-shadow 300ms ease;
+  transition: transform 650ms var(--ease-smooth-out),
+              border-color 200ms ease,
+              background-color 200ms ease,
+              box-shadow 260ms ease;
   will-change: transform;
 }
 
 .doc-sheet.tilt-surface.is-tilting {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 220ms ease,
-              background-color 220ms ease,
-              box-shadow 300ms ease;
+  transition: transform 240ms var(--ease-smooth-out),
+              border-color 200ms ease,
+              background-color 200ms ease,
+              box-shadow 260ms ease;
 }
 
 .t-tilt.is-hover .doc-sheet {
-  border-color: rgba(239, 238, 233, 0.65);
-  background-color: #1b1a17;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+  border-color: rgba(245, 244, 239, 0.55);
+  background-color: #1b1a18;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
-.t-tilt.is-hover .doc-dogear {
-  transform: scale(1.25);
-}
-
-/* Cursor-tracked studio glare */
 .t-tilt-glare {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
   mix-blend-mode: screen;
-  background:
-    radial-gradient(circle 90px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
-      rgba(239, 238, 233, 0.28), rgba(239, 238, 233, 0.04) 52%, rgba(239, 238, 233, 0) 84%),
-    radial-gradient(circle 220px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
-      rgba(239, 238, 233, 0.12), rgba(239, 238, 233, 0) 78%);
-  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    circle 180px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+    rgba(245, 244, 239, 0.16),
+    rgba(245, 244, 239, 0) 76%
+  );
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
 }
 
 .t-tilt.is-hover .t-tilt-glare {
   opacity: 0.9;
 }
 
-/* Document Reader Modal transition (asymmetric: open 250ms, close 150ms) */
-.doc-modal-enter-active {
-  transition: opacity var(--duration-fast) var(--ease-smooth-out);
-}
-.doc-modal-leave-active {
-  transition: opacity var(--duration-quick) var(--ease-smooth-out);
-}
-.doc-modal-enter-active .doc-modal-card {
-  transition: transform var(--duration-fast) var(--ease-smooth-out),
-              opacity var(--duration-fast) ease;
-}
-.doc-modal-leave-active .doc-modal-card {
-  transition: transform var(--duration-quick) var(--ease-smooth-out),
-              opacity var(--duration-quick) ease;
-}
-.doc-modal-enter-from,
-.doc-modal-leave-to {
-  opacity: 0;
-}
-.doc-modal-enter-from .doc-modal-card {
-  opacity: 0;
-  transform: translateY(10px) scale(var(--scale-large));
-}
-.doc-modal-leave-to .doc-modal-card {
-  opacity: 0;
-  transform: scale(0.98);
-}
+.doc-modal-enter-active { transition: opacity var(--duration-fast) var(--ease-smooth-out); }
+.doc-modal-leave-active { transition: opacity var(--duration-quick) var(--ease-smooth-out); }
+.doc-modal-enter-active .doc-modal-card { transition: transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast) ease; }
+.doc-modal-leave-active .doc-modal-card { transition: transform var(--duration-quick) var(--ease-smooth-out), opacity var(--duration-quick) ease; }
+.doc-modal-enter-from, .doc-modal-leave-to { opacity: 0; }
+.doc-modal-enter-from .doc-modal-card { opacity: 0; transform: translateY(10px) scale(var(--scale-large)); }
+.doc-modal-leave-to .doc-modal-card { opacity: 0; transform: scale(0.98); }
 
-/* Modal Prev/Next Document Cross-blur Swap */
-.doc-swap-enter-active,
-.doc-swap-leave-active {
-  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+.doc-swap-enter-active, .doc-swap-leave-active {
+  transition: opacity 160ms ease, transform 180ms var(--ease-smooth-out), filter 160ms ease;
 }
-.doc-swap-enter-from {
-  opacity: 0;
-  filter: blur(2px);
-  transform: translateX(10px);
-}
-.doc-swap-leave-to {
-  opacity: 0;
-  filter: blur(2px);
-  transform: translateX(-10px);
-}
+.doc-swap-enter-from { opacity: 0; filter: blur(2px); transform: translateX(8px); }
+.doc-swap-leave-to { opacity: 0; filter: blur(2px); transform: translateX(-8px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .folder-paper,
-  .folder-flap,
-  .folder-stamp,
-  .dossier-drawer,
-  .doc-fan-slot,
-  .doc-sheet.tilt-surface,
-  .t-tilt-glare,
-  .doc-modal-enter-active,
-  .doc-modal-leave-active,
-  .doc-swap-enter-active,
-  .doc-swap-leave-active {
+  .folder-paper, .folder-flap, .dossier-drawer, .doc-fan-slot,
+  .doc-sheet.tilt-surface, .t-tilt-glare,
+  .doc-modal-enter-active, .doc-modal-leave-active,
+  .doc-swap-enter-active, .doc-swap-leave-active {
     animation: none !important;
     transition: none !important;
     transform: none !important;

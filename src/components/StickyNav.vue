@@ -113,7 +113,7 @@ onUnmounted(() => {
 
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-30 border-b border-cream/15 bg-[#0a0a0a]/90 backdrop-blur-md transition-[transform,opacity] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+    class="fixed inset-x-0 top-0 z-30 border-b border-cream/15 bg-[#0a0a0a]/92 backdrop-blur-md transition-[transform,opacity] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
     :class="visible ? 'translate-y-0 opacity-100 pointer-events-auto' : '-translate-y-full opacity-0 pointer-events-none'"
   >
     <div class="editorial-shell flex items-center justify-between py-3.5">
@@ -121,25 +121,25 @@ onUnmounted(() => {
         <a
           href="#hero"
           @click.prevent="scrollToSection('hero')"
-          class="font-hn text-base tracking-wide text-cream transition-opacity duration-200 hover:opacity-60"
+          class="text-base font-medium tracking-tight text-cream transition-opacity duration-200 hover:opacity-75"
         >
           {{ t.brand }}
         </a>
-        <span class="hidden xl:inline font-mono text-[10px] tracking-[0.18em] text-cream/35 border-l border-cream/15 pl-4 tabular-nums">
+        <span class="hidden xl:inline font-mono text-xs text-cream-muted border-l border-cream/15 pl-4 tabular-nums">
           {{ String(Math.round(scrollProgress)).padStart(2, '0') }}%
         </span>
       </div>
 
-      <!-- Sliding Active Pill Navigation (transitions.dev 16-tabs-sliding) -->
+      <!-- High-Contrast Sliding Active Pill Navigation -->
       <nav
         ref="navRef"
         aria-label="Section navigation"
-        class="relative hidden md:flex items-center gap-1 lg:gap-2 text-xs tracking-[0.13em] uppercase"
+        class="relative hidden md:flex items-center gap-1 text-[13px] font-medium"
       >
         <span
           ref="pillRef"
           aria-hidden="true"
-          class="nav-pill pointer-events-none absolute top-0 bottom-0 left-0 border border-cream/25 bg-cream/[0.08]"
+          class="nav-pill pointer-events-none absolute top-0 bottom-0 left-0 bg-cream/[0.11] border border-cream/25"
         />
         <a
           v-for="item in sections"
@@ -147,26 +147,26 @@ onUnmounted(() => {
           :ref="(el) => setLinkRef(item.id, el)"
           :href="`#${item.id}`"
           @click.prevent="scrollToSection(item.id)"
-          class="relative z-10 px-3 lg:px-3.5 py-1.5 transition-colors duration-250 inline-flex items-baseline gap-1.5"
-          :class="activeSection === item.id ? 'text-cream' : 'text-cream/45 hover:text-cream/85'"
+          class="relative z-10 px-3.5 py-1.5 transition-colors duration-200 inline-flex items-baseline gap-2"
+          :class="activeSection === item.id ? 'text-cream' : 'text-cream-muted hover:text-cream'"
         >
-          <span class="hidden lg:inline font-mono text-[10px] text-cream/35">{{ item.num }}</span>
+          <span class="hidden lg:inline font-mono text-[11px] opacity-60">{{ item.num }}</span>
           <span>{{ t.nav[item.key] }}</span>
         </a>
       </nav>
 
-      <div class="flex items-center gap-5 text-xs">
+      <div class="flex items-center gap-4 text-[13px]">
         <button
           type="button"
           @click="toggleLanguage"
-          class="cursor-pointer font-mono uppercase tracking-[0.16em] text-cream/65 transition-colors duration-200 hover:text-cream"
+          class="cursor-pointer font-mono text-xs px-2.5 py-1 border border-cream/20 text-cream-soft transition-colors duration-200 hover:border-cream/60 hover:text-cream"
         >
           {{ lang === 'en' ? 'EN / TH' : 'TH / EN' }}
         </button>
         <a
           href="#github-commits"
           @click.prevent="scrollToSection('github-commits')"
-          class="hidden lg:inline font-mono text-[11px] uppercase tracking-[0.16em] text-cream/55 transition-colors duration-200 hover:text-cream"
+          class="hidden lg:inline font-medium text-cream-soft transition-colors duration-200 hover:text-cream"
         >
           Commits
         </a>
@@ -175,7 +175,7 @@ onUnmounted(() => {
           @click.prevent="scrollToSection('contact')"
           @pointermove="onMagneticMove($event, 0.22)"
           @pointerleave="onMagneticLeave"
-          class="magnetic-el hidden sm:inline border border-cream/35 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] text-cream hover:bg-cream hover:text-[#0a0a0a]"
+          class="magnetic-el hidden sm:inline bg-cream text-[#0a0a0a] font-medium px-4 py-1.5 text-xs transition-opacity duration-200 hover:opacity-85"
         >
           {{ t.nav.message }}
         </a>
@@ -183,9 +183,9 @@ onUnmounted(() => {
     </div>
 
     <!-- Hairline reading progress bar -->
-    <div class="absolute inset-x-0 bottom-0 h-[1.5px] bg-transparent pointer-events-none">
+    <div class="absolute inset-x-0 bottom-0 h-[2px] bg-transparent pointer-events-none">
       <div
-        class="h-full bg-cream/65 transition-[width] duration-150 ease-out"
+        class="h-full bg-cream/75 transition-[width] duration-150 ease-out"
         :style="{ width: `${scrollProgress}%` }"
       />
     </div>

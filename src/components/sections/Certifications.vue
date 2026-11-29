@@ -4,7 +4,7 @@ import { X, ArrowUpRight } from 'lucide-vue-next'
 import { useI18n } from '../../composables/useI18n'
 import { onTiltMove, onTiltLeave, onSpotlightMove, playTactileSound } from '../../composables/useTactile'
 
-const { t } = useI18n()
+const { t, isTh } = useI18n()
 
 const visible = ref(false)
 const selectedCert = ref(null)
@@ -75,27 +75,28 @@ const certs = [
 </script>
 
 <template>
-  <section id="certifications" class="py-20 sm:py-28 lg:py-24 font-hn text-cream">
+  <section id="certifications" class="py-20 sm:py-28 lg:py-28 font-hn text-cream">
     <div class="editorial-shell">
-      <div :class="['editorial-rule h-0.5 w-full bg-cream mb-12 lg:mb-14', visible && 'is-visible']" />
+      <div :class="['editorial-rule h-0.5 w-full bg-cream/90 mb-12 lg:mb-16', visible && 'is-visible']" />
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12">
-        <!-- Left Index Column -->
+        <!-- Left Index Rail -->
         <div class="lg:col-span-3 2xl:col-span-2">
-          <div class="sticky top-24 space-y-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-cream/55">
-              {{ t.certifications.index }}
+          <div class="sticky top-24 space-y-4">
+            <span class="block font-mono text-xs text-cream-muted tracking-wider">05</span>
+            <p class="text-sm font-medium text-cream">
+              {{ isTh ? 'ใบรับรอง' : 'Credentials' }}
             </p>
-            <p class="hidden lg:block pt-5 border-t border-cream/15 font-mono text-xs text-cream/40">
+            <p class="hidden lg:block pt-3 border-t border-cream/15 font-mono text-xs text-cream-muted">
               {{ certs.length }} {{ t.certifications.verified }}
             </p>
           </div>
         </div>
 
-        <!-- Right Content Column -->
+        <!-- Right Content Area -->
         <div class="lg:col-span-9 2xl:col-span-10 space-y-12">
           <div :class="['editorial-reveal', visible && 'is-visible']">
-            <h2 class="text-3xl sm:text-5xl xl:text-[3.4rem] font-normal leading-[1.1] tracking-[-0.02em] text-cream max-w-5xl">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.16] tracking-[-0.02em] text-cream max-w-4xl">
               {{ t.certifications.headline }}
             </h2>
           </div>
@@ -107,17 +108,16 @@ const certs = [
               type="button"
               @click="openCert(cert)"
               @pointermove="onSpotlightMove"
-              class="spot-surface group w-full text-left cursor-pointer grid grid-cols-1 sm:grid-cols-12 gap-y-4 sm:gap-x-8 items-center py-7 border-b border-cream/15 transition-colors duration-250 lg:px-4 lg:-mx-4"
+              class="spot-surface group w-full text-left cursor-pointer grid grid-cols-1 sm:grid-cols-12 gap-y-4 sm:gap-x-8 items-center py-7 border-b border-cream/15 lg:px-4 lg:-mx-4"
             >
               <div class="relative z-10 sm:col-span-5 flex items-center gap-5">
-                <span class="font-mono text-xs text-cream/40 shrink-0">{{ cert.index }}</span>
-                <!-- 3D Tiltable Certificate Thumbnail -->
+                <span class="font-mono text-xs text-cream-muted shrink-0">{{ cert.index }}</span>
                 <div
                   class="cert-thumb-wrap hidden md:block shrink-0"
-                  @pointermove="onTiltMove($event, 16)"
+                  @pointermove="onTiltMove($event, 14)"
                   @pointerleave="onTiltLeave"
                 >
-                  <div class="cert-thumb tilt-surface relative h-16 w-24 overflow-hidden border border-cream/25 bg-[#141414]">
+                  <div class="cert-thumb tilt-surface relative h-16 w-24 overflow-hidden border border-cream/25 bg-[#141413]">
                     <img
                       v-if="isImage(cert.file)"
                       :src="cert.file"
@@ -127,24 +127,20 @@ const certs = [
                     <div aria-hidden="true" class="cert-glare" />
                   </div>
                 </div>
-                <span class="text-xl sm:text-2xl font-normal text-cream transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
+                <span class="text-xl sm:text-2xl font-medium text-cream">
                   {{ cert.title }}
                 </span>
               </div>
 
-              <span class="relative z-10 sm:col-span-4 text-sm text-cream/65 group-hover:text-cream/85 transition-colors">
+              <span class="relative z-10 sm:col-span-4 text-sm sm:text-[15px] text-cream-soft">
                 {{ cert.issuer }}
               </span>
 
-              <div class="relative z-10 sm:col-span-3 flex items-center justify-between sm:justify-end gap-5 text-xs uppercase tracking-[0.16em]">
-                <span class="font-mono text-cream/50">{{ cert.date }}</span>
-                <span class="inline-flex items-center gap-1 text-cream border-b border-cream/35 pb-0.5">
+              <div class="relative z-10 sm:col-span-3 flex items-center justify-between sm:justify-end gap-5 text-sm">
+                <span class="font-mono text-xs text-cream-muted">{{ cert.date }}</span>
+                <span class="inline-flex items-center gap-1 font-medium text-cream border-b border-cream/45 pb-0.5">
                   {{ t.certifications.inspect }}
-                  <ArrowUpRight
-                    :size="14"
-                    :stroke-width="1.5"
-                    class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
+                  <ArrowUpRight :size="15" :stroke-width="1.6" class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
             </button>
@@ -153,7 +149,7 @@ const certs = [
       </div>
     </div>
 
-    <!-- Editorial Lightbox Modal (Asymmetric Open 250ms / Close 150ms) -->
+    <!-- Editorial Lightbox Modal -->
     <Teleport to="body">
       <Transition name="cert-modal">
         <div
@@ -164,22 +160,18 @@ const certs = [
           :aria-label="selectedCert.title"
           @click.self="closeCert"
         >
-          <div
-            class="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            @click="closeCert"
-          />
+          <div class="absolute inset-0 bg-black/82 backdrop-blur-sm" @click="closeCert" />
 
-          <div class="cert-modal-card relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col bg-[#141414] border border-cream/25 shadow-2xl">
-            <!-- Header -->
+          <div class="cert-modal-card relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col bg-[#141413] border border-cream/25 shadow-2xl">
             <div class="flex items-start justify-between gap-6 px-6 py-5 border-b border-cream/15">
               <div>
-                <p class="text-[11px] uppercase tracking-[0.2em] text-cream/50 mb-1">
+                <p class="font-mono text-xs text-cream-muted mb-1">
                   {{ t.certifications.verified }} · {{ selectedCert.date }}
                 </p>
-                <h3 class="text-lg sm:text-xl font-normal text-cream">
+                <h3 class="text-xl font-medium text-cream">
                   {{ selectedCert.title }}
                 </h3>
-                <p class="text-xs text-cream/60 mt-0.5">
+                <p class="text-sm text-cream-soft mt-0.5">
                   {{ selectedCert.issuer }}
                 </p>
               </div>
@@ -188,13 +180,12 @@ const certs = [
                 type="button"
                 @click="closeCert"
                 :aria-label="t.certifications.close"
-                class="cursor-pointer p-1 text-cream transition-opacity duration-200 hover:opacity-60"
+                class="cursor-pointer p-1.5 text-cream-soft hover:text-cream transition-colors"
               >
-                <X :size="24" :stroke-width="1.5" />
+                <X :size="24" :stroke-width="1.6" />
               </button>
             </div>
 
-            <!-- Content -->
             <div class="flex-1 min-h-0 overflow-auto bg-[#0a0a0a] p-4 sm:p-6 flex items-center justify-center">
               <img
                 v-if="isImage(selectedCert.file)"
@@ -210,9 +201,8 @@ const certs = [
               />
             </div>
 
-            <!-- Footer -->
-            <div class="flex items-center justify-between gap-4 px-6 py-4 border-t border-cream/15 text-xs">
-              <span class="font-mono text-cream/45">
+            <div class="flex items-center justify-between gap-4 px-6 py-4 border-t border-cream/15 text-sm">
+              <span class="font-mono text-xs text-cream-muted">
                 {{ selectedCert.file.split('/').pop() }}
               </span>
 
@@ -220,10 +210,10 @@ const certs = [
                 :href="selectedCert.file"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 uppercase tracking-[0.16em] text-cream transition-opacity duration-200 hover:opacity-60"
+                class="inline-flex items-center gap-1.5 font-medium text-cream hover:opacity-75 transition-opacity"
               >
                 <span>{{ t.certifications.openOriginal }}</span>
-                <ArrowUpRight :size="14" :stroke-width="1.5" />
+                <ArrowUpRight :size="15" :stroke-width="1.6" />
               </a>
             </div>
           </div>
@@ -235,10 +225,7 @@ const certs = [
 
 <style scoped>
 .cert-thumb.tilt-surface {
-  transform:
-    perspective(700px)
-    rotateX(var(--tilt-rx, 0deg))
-    rotateY(var(--tilt-ry, 0deg));
+  transform: perspective(700px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
   transition: transform 600ms var(--ease-smooth-out), border-color var(--duration-fast) ease;
   will-change: transform;
 }
@@ -246,7 +233,7 @@ const certs = [
   transition: transform 220ms var(--ease-smooth-out), border-color var(--duration-fast) ease;
 }
 .cert-thumb-wrap.is-hover .cert-thumb {
-  border-color: rgba(239, 238, 233, 0.7);
+  border-color: rgba(245, 244, 239, 0.7);
 }
 .cert-glare {
   position: absolute;
@@ -254,44 +241,21 @@ const certs = [
   pointer-events: none;
   opacity: 0;
   mix-blend-mode: screen;
-  background: radial-gradient(circle 65px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgba(239, 238, 233, 0.35), transparent 80%);
+  background: radial-gradient(circle 65px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgba(245, 244, 239, 0.3), transparent 80%);
   transition: opacity var(--duration-fast) ease;
 }
-.cert-thumb-wrap.is-hover .cert-glare {
-  opacity: 0.9;
-}
+.cert-thumb-wrap.is-hover .cert-glare { opacity: 0.9; }
 
-/* Open/close asymmetry: open 250ms, close 150ms */
-.cert-modal-enter-active {
-  transition: opacity var(--duration-fast) var(--ease-smooth-out);
-}
-.cert-modal-leave-active {
-  transition: opacity var(--duration-quick) var(--ease-smooth-out);
-}
-.cert-modal-enter-active .cert-modal-card {
-  transition: transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast) ease;
-}
-.cert-modal-leave-active .cert-modal-card {
-  transition: transform var(--duration-quick) var(--ease-smooth-out), opacity var(--duration-quick) ease;
-}
-.cert-modal-enter-from,
-.cert-modal-leave-to {
-  opacity: 0;
-}
-.cert-modal-enter-from .cert-modal-card {
-  opacity: 0;
-  transform: translateY(10px) scale(var(--scale-large));
-}
-.cert-modal-leave-to .cert-modal-card {
-  opacity: 0;
-  transform: scale(0.98);
-}
+.cert-modal-enter-active { transition: opacity var(--duration-fast) var(--ease-smooth-out); }
+.cert-modal-leave-active { transition: opacity var(--duration-quick) var(--ease-smooth-out); }
+.cert-modal-enter-active .cert-modal-card { transition: transform var(--duration-fast) var(--ease-smooth-out), opacity var(--duration-fast) ease; }
+.cert-modal-leave-active .cert-modal-card { transition: transform var(--duration-quick) var(--ease-smooth-out), opacity var(--duration-quick) ease; }
+.cert-modal-enter-from, .cert-modal-leave-to { opacity: 0; }
+.cert-modal-enter-from .cert-modal-card { opacity: 0; transform: translateY(10px) scale(var(--scale-large)); }
+.cert-modal-leave-to .cert-modal-card { opacity: 0; transform: scale(0.98); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cert-thumb.tilt-surface,
-  .cert-glare,
-  .cert-modal-enter-active,
-  .cert-modal-leave-active {
+  .cert-thumb.tilt-surface, .cert-glare, .cert-modal-enter-active, .cert-modal-leave-active {
     transform: none !important;
     transition: none !important;
   }

@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #efeee9;
+  /* High-Contrast Warm Editorial Palette */
+  --color-cream: #f5f4ef;
+  --color-cream-soft: #d4d2c9;
+  --color-cream-muted: #9b9991;
   --color-ink: #0a0a0a;
-  --color-panel: #141414;
+  --color-panel: #141413;
+  --color-panel-hover: #1b1a18;
 
-  --font-hn: "Helvetica Neue ME", Helvetica, Arial, "IBM Plex Sans Thai", sans-serif;
-  --font-sans: "Helvetica Neue ME", Helvetica, Arial, "IBM Plex Sans Thai", sans-serif;
-  --font-serif: "Helvetica Neue ME", Helvetica, Arial, "IBM Plex Sans Thai", sans-serif;
+  /* Crisp Swiss Sans + Native Thai + Technical Mono */
+  --font-hn: "Inter", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Inter", "IBM Plex Sans Thai", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -48,22 +53,26 @@
 html {
   scroll-behavior: smooth;
   background-color: #0a0a0a;
-  color: #efeee9;
+  color: #f5f4ef;
+  font-size: 16px;
 }
 
 body {
   margin: 0;
   background-color: #0a0a0a;
-  color: #efeee9;
-  font-family: "Helvetica Neue ME", Helvetica, Arial, "IBM Plex Sans Thai", sans-serif;
+  color: #f5f4ef;
+  font-family: "Inter", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 html[lang="th"] body,
 html[lang="th"] .font-hn {
-  font-family: "Helvetica Neue ME", "IBM Plex Sans Thai", Helvetica, Arial, sans-serif;
+  font-family: "IBM Plex Sans Thai", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0;
 }
 
 /* Custom subtle editorial scrollbar */
@@ -75,10 +84,10 @@ html[lang="th"] .font-hn {
   background: #0a0a0a;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(239, 238, 233, 0.22);
+  background: rgba(245, 244, 239, 0.24);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(239, 238, 233, 0.45);
+  background: rgba(245, 244, 239, 0.48);
 }
 
 /* Full-width editorial shell with crisp responsive edge gutters */
@@ -97,28 +106,24 @@ html[lang="th"] .font-hn {
 
 @media (min-width: 1024px) {
   .editorial-shell {
-    padding-left: 3rem;
-    padding-right: 3rem;
+    padding-left: 3.25rem;
+    padding-right: 3.25rem;
   }
 }
 
 @media (min-width: 1536px) {
   .editorial-shell {
-    padding-left: 3.5rem;
-    padding-right: 3.5rem;
+    padding-left: 4rem;
+    padding-right: 4rem;
   }
 }
 
 /* ═══════════════════════════════════════════
-   HERO ENTRANCE & MARQUEE ANIMATIONS (design.md)
+   HERO ENTRANCE & 3D ORBIT ANIMATIONS
    ═══════════════════════════════════════════ */
 @keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes rise-in {
@@ -135,7 +140,7 @@ html[lang="th"] .font-hn {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(22px);
   }
   to {
     opacity: 1;
@@ -144,52 +149,30 @@ html[lang="th"] .font-hn {
 }
 
 @keyframes draw-line {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @keyframes orbit-3d {
-  from {
-    transform: rotateY(0deg);
-  }
-  to {
-    transform: rotateY(-360deg);
-  }
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-360deg); }
 }
 
 .anim-fade-in {
-  animation: fade-in 1.2s ease-out both;
+  animation: fade-in 1.1s ease-out both;
 }
 
 .anim-rise-in {
-  animation: rise-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 1.3s var(--ease-smooth-out) both;
 }
 
 .anim-fade-up {
-  animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.8s var(--ease-smooth-out) both;
 }
 
 .anim-line {
   transform-origin: left;
-  animation: draw-line 1.1s cubic-bezier(0.76, 0, 0.24, 1) both;
-}
-
-.marquee {
-  animation: marquee-scroll 30s linear infinite;
-  will-change: transform;
+  animation: draw-line 1s cubic-bezier(0.76, 0, 0.24, 1) both;
 }
 
 /* 3D Cylindrical Text Orbit */
@@ -217,12 +200,12 @@ html[lang="th"] .font-hn {
   -webkit-backface-visibility: hidden;
 }
 
-/* Scroll reveal for editorial sections below hero */
+/* Scroll reveal for editorial sections */
 .editorial-reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease-smooth-out),
+              transform 0.7s var(--ease-smooth-out);
 }
 
 .editorial-reveal.is-visible {
@@ -233,7 +216,7 @@ html[lang="th"] .font-hn {
 .editorial-rule {
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 .editorial-rule.is-visible {
@@ -243,8 +226,6 @@ html[lang="th"] .font-hn {
 /* ═══════════════════════════════════════════
    GLOBAL TACTILE MICRO-INTERACTIONS
    ═══════════════════════════════════════════ */
-
-/* Magnetic button subtle pull */
 .magnetic-el {
   translate: var(--mag-x, 0px) var(--mag-y, 0px);
   transition: translate var(--duration-medium) var(--ease-smooth-out),
@@ -255,7 +236,6 @@ html[lang="th"] .font-hn {
   will-change: translate;
 }
 
-/* Subtle cursor spotlight surface */
 .spot-surface {
   position: relative;
 }
@@ -267,8 +247,8 @@ html[lang="th"] .font-hn {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(239, 238, 233, 0.065),
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(245, 244, 239, 0.055),
     transparent 70%
   );
   transition: opacity var(--duration-fast) var(--ease-smooth-out);
@@ -360,11 +340,8 @@ html[lang="th"] .font-hn {
   to { stroke-dashoffset: 0; }
 }
 
-/* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
 
   .anim-fade-in,
   .anim-rise-in,
@@ -375,7 +352,6 @@ html[lang="th"] .font-hn {
     animation-iteration-count: 1 !important;
   }
 
-  .marquee,
   .orbit-spinner {
     animation: none !important;
   }

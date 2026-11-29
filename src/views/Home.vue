@@ -105,19 +105,19 @@ function toggleLanguage() {
       <div class="editorial-shell">
         <div class="h-0.5 w-full bg-cream mb-8" />
 
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 text-xs sm:text-sm">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 text-sm">
           <div class="space-y-1">
-            <p>{{ t.footer.left }}</p>
-            <p class="font-mono text-xs text-cream/45">&copy; {{ new Date().getFullYear() }} {{ t.brand }}</p>
+            <p class="font-medium text-cream">{{ t.footer.left }}</p>
+            <p class="font-mono text-xs text-cream-muted">&copy; {{ new Date().getFullYear() }} {{ t.brand }}</p>
           </div>
 
-          <div class="flex items-center gap-8">
+          <div class="flex items-center gap-6">
             <button
               type="button"
               @click="toggleLanguage"
               @pointermove="onMagneticMove($event, 0.25)"
               @pointerleave="onMagneticLeave"
-              class="magnetic-el cursor-pointer font-mono text-xs uppercase tracking-[0.18em] text-cream/60 transition-colors duration-300 hover:text-cream"
+              class="magnetic-el cursor-pointer font-mono text-xs border border-cream/20 px-2.5 py-1 text-cream-soft hover:border-cream hover:text-cream"
             >
               {{ lang === 'en' ? 'EN / TH' : 'TH / EN' }}
             </button>
@@ -127,12 +127,12 @@ function toggleLanguage() {
               @click="scrollToTop"
               @pointermove="onMagneticMove($event, 0.25)"
               @pointerleave="onMagneticLeave"
-              class="magnetic-el group inline-flex items-center gap-1.5 cursor-pointer text-cream transition-opacity duration-300 hover:opacity-75"
+              class="magnetic-el group inline-flex items-center gap-1.5 cursor-pointer font-medium text-cream hover:opacity-75"
             >
               <span>{{ t.footer.backToTop }}</span>
               <ArrowUp
                 :size="15"
-                :stroke-width="1.5"
+                :stroke-width="1.6"
                 class="transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5"
               />
             </button>

@@ -32,40 +32,40 @@ onUnmounted(() => {
 
 const timeline = computed(() => [
   {
-    year: isTh.value ? 'อายุ 5–6 ขวบ' : 'Age 5–6',
+    year: isTh.value ? 'วัยเด็ก' : 'Childhood',
     event: isTh.value
-      ? 'เริ่มรู้จักคอมพิวเตอร์และวิดีโอเกม จากความสนุกสนานในวัยเด็กกลายมาเป็นความอยากรู้อยากเห็นในการทำงานของระบบ'
-      : 'Discovered computers and video games. What started as entertainment gradually became curiosity.',
+      ? 'เริ่มคลุกคลีกับคอมพิวเตอร์และเกม จนสงสัยว่าระบบเบื้องหลังทำงานอย่างไร'
+      : 'Grew up around computers and games, sparking curiosity in how systems work underneath.',
   },
   {
-    year: isTh.value ? 'ช่วงวัยรุ่นตอนต้น' : 'Early Teens',
+    year: isTh.value ? 'วัยรุ่นตอนต้น' : 'Early Teens',
     event: isTh.value
-      ? 'หลงใหลในคอมพิวเตอร์และเริ่มต้นศึกษาการเขียนโปรแกรม ทั้งเว็บ, IoT, PHP, Python และ C#'
-      : 'Became fascinated by computers and started exploring programming, including web development, IoT, PHP, Python, and C#.',
+      ? 'หัดเขียนโค้ดสายเว็บ, IoT, PHP, Python และ C# ควบคู่พื้นฐานอิเล็กทรอนิกส์'
+      : 'Started coding across web, IoT, PHP, Python, and C# alongside electronics.',
   },
   {
-    year: isTh.value ? 'ราวปี 2018' : 'Around 2018',
+    year: '2018',
     event: isTh.value
-      ? 'เริ่มศึกษาการพัฒนาเซิร์ฟเวอร์ FiveM และลองสร้างเซิร์ฟเวอร์ของตัวเอง ประสบการณ์ที่ยังจำกัดด้าน scripting และ security ทำให้ต้องหยุดพักโปรเจกต์ไป'
-      : 'Started exploring FiveM server development and attempted to build my own server. Limited experience with scripting and security eventually brought the project to a halt.',
+      ? 'ลองสร้างเซิร์ฟเวอร์ FiveM ครั้งแรก และได้บทเรียนสำคัญเรื่อง Scripting และ Security'
+      : 'Built my first FiveM server — a tough early lesson in scripting and security.',
   },
   {
-    year: isTh.value ? 'ช่วงเวลาแห่งการเรียนรู้' : 'The Learning Years',
+    year: '2019–2024',
     event: isTh.value
-      ? 'ศึกษาค้นคว้าด้วยตนเองอย่างต่อเนื่อง ทดลองทำ FiveM resources, การดูแลระบบเซิร์ฟเวอร์, scripting และระบบเบื้องหลังของตัวเกม'
-      : 'Continued learning independently, experimenting with FiveM resources, server administration, scripting, and the systems behind the game.',
+      ? 'ฝึกพัฒนา FiveM Resources, การแก้บั๊ก, ระบบเซิร์ฟเวอร์ Linux และปรับจูนประสิทธิภาพ'
+      : 'Honed FiveM scripting, debugging, Linux hosting, and server optimization.',
   },
   {
     year: '2025',
     event: isTh.value
-      ? 'ก่อตั้ง SynOrigin เป็นแบรนด์ส่วนตัวสำหรับโปรเจกต์และผลงานสร้างสรรค์ต่างๆ'
-      : 'Established SynOrigin as a personal brand for my projects and creative work.',
+      ? 'ก่อตั้ง SynOrigin รวมผลงานและระบบซอฟต์แวร์อิสระไว้ในที่เดียว'
+      : 'Launched SynOrigin to organize independent systems and engineering work.',
   },
   {
     year: '2026',
     event: isTh.value
-      ? 'เริ่มต้นสร้าง RERUN Community นำประสบการณ์และการเรียนรู้หลายปีมาพัฒนาเซิร์ฟเวอร์ใหม่'
-      : 'Started building RERUN Community, bringing years of learning and experimentation into a new server project.',
+      ? 'วางสถาปัตยกรรมหลักให้ RERUN Community พร้อมพัฒนา SAC Anti-Cheat ด้วย Rust'
+      : 'Architecting RERUN Community and building the Rust-powered SAC anti-cheat stack.',
   },
 ])
 
@@ -75,180 +75,174 @@ const education = computed(() => [
     level: isTh.value ? 'ปริญญาตรี' : "Bachelor's Degree",
     school: isTh.value
       ? 'มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา ตาก'
-      : 'Rajamangala University of Technology Lanna (RMUTL), Tak',
+      : 'RMUTL Tak',
     major: isTh.value ? 'วิศวกรรมซอฟต์แวร์' : 'Software Engineering',
     description: isTh.value
-      ? 'กำลังศึกษาเพื่อพัฒนาความรู้ด้านวิศวกรรมซอฟต์แวร์ เน้นการพัฒนา Backend, การออกแบบระบบ และการสร้างซอฟต์แวร์ที่มีความเสถียร'
-      : 'Developing software engineering foundations with focus on backend architecture, system design, and reliable software.',
+      ? 'โฟกัสการออกแบบระบบ, Backend และวิศวกรรมซอฟต์แวร์ที่ดูแลต่อได้จริง'
+      : 'Focused on backend engineering, system design, and maintainable software.',
     current: true,
   },
   {
     period: isTh.value ? '2 ปี' : '2 Years',
-    level: isTh.value ? 'ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)' : 'Higher Vocational Certificate',
+    level: isTh.value ? 'ปวส.' : 'Higher Vocational',
     school: isTh.value ? 'วิทยาลัยเทคนิคกำแพงเพชร' : 'Kamphaeng Phet Technical College',
     major: isTh.value ? 'เทคโนโลยีสารสนเทศ' : 'Information Technology',
     description: isTh.value
-      ? 'ต่อยอดความรู้ด้านเทคโนโลยีสารสนเทศ ควบคู่กับการศึกษาการเขียนโปรแกรมและพัฒนาซอฟต์แวร์'
-      : 'Expanded information technology expertise while diving deeper into programming and software development.',
+      ? 'ต่อยอดด้านไอที ฐานข้อมูล และการเขียนโปรแกรมประยุกต์'
+      : 'Built practical foundations in IT, databases, and software development.',
     current: false,
   },
   {
     period: isTh.value ? '3 ปี' : '3 Years',
-    level: isTh.value ? 'ประกาศนียบัตรวิชาชีพ (ปวช.)' : 'Vocational Certificate',
+    level: isTh.value ? 'ปวช.' : 'Vocational Cert.',
     school: isTh.value ? 'วิทยาลัยเทคนิคพิษณุโลก' : 'Phitsanulok Technical College',
     major: isTh.value ? 'ช่างอิเล็กทรอนิกส์' : 'Electronics',
     description: isTh.value
-      ? 'ก้าวแรกในการศึกษาด้านสายอาชีพ สร้างพื้นฐานด้านอิเล็กทรอนิกส์และเทคโนโลยี'
-      : 'First formal step into technical education, building a strong foundation in electronics and hardware.',
+      ? 'ปูพื้นฐานฮาร์ดแวร์ วงจร และตรรกะเชิงวิศวกรรม'
+      : 'Built early grounding in hardware, circuits, and engineering logic.',
     current: false,
   },
 ])
 </script>
 
 <template>
-  <section id="about" class="py-20 sm:py-28 lg:py-28 font-hn text-cream">
+  <section id="about" class="py-20 sm:py-28 lg:py-32 font-hn text-cream">
     <div class="editorial-shell">
-      <!-- Top Section Hairline -->
-      <div :class="['editorial-rule h-0.5 w-full bg-cream mb-12 lg:mb-14', visible && 'is-visible']" />
+      <div :class="['editorial-rule h-0.5 w-full bg-cream/90 mb-12 lg:mb-16', visible && 'is-visible']" />
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12">
-        <!-- Left Index Column -->
+        <!-- Left Index Rail -->
         <div class="lg:col-span-3 2xl:col-span-2">
-          <div class="sticky top-24 space-y-6">
-            <p class="text-xs uppercase tracking-[0.2em] text-cream/55">
-              {{ t.about.index }}
+          <div class="sticky top-24 space-y-4">
+            <span class="block font-mono text-xs text-cream-muted tracking-wider">01</span>
+            <p class="text-sm font-medium text-cream">
+              {{ t.nav.story }}
             </p>
-            <div class="hidden lg:block pt-5 border-t border-cream/15 space-y-2 text-xs text-cream/40 font-mono">
-              <p>{{ isTh ? 'ประวัติ · โฟกัสปัจจุบัน' : 'Profile · Current Focus' }}</p>
-              <p>{{ isTh ? 'เส้นทาง · การศึกษา' : 'Timeline · Education' }}</p>
-            </div>
+            <p class="hidden lg:block text-xs text-cream-muted leading-relaxed pt-3 border-t border-cream/15">
+              {{ isTh ? 'ประวัติ · โฟกัสปัจจุบัน · เส้นทางการเรียนรู้ · การศึกษา' : 'Biography · Current Focus · Timeline · Education' }}
+            </p>
           </div>
         </div>
 
-        <!-- Right Content Column -->
-        <div class="lg:col-span-9 2xl:col-span-10 space-y-16 lg:space-y-20">
-          <!-- Editorial Statement -->
+        <!-- Right Content Area -->
+        <div class="lg:col-span-9 2xl:col-span-10 space-y-16 lg:space-y-24">
+          <!-- Headline -->
           <div :class="['editorial-reveal', visible && 'is-visible']">
-            <h2 class="text-3xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-normal leading-[1.08] tracking-[-0.02em] text-cream max-w-5xl">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.16] tracking-[-0.02em] text-cream max-w-4xl">
               {{ t.about.headline }}
             </h2>
           </div>
 
-          <!-- Bio + 3D Interactive Portrait + Current Focus -->
+          <!-- Bio + Portrait & Focus -->
           <div
-            :class="['editorial-reveal grid grid-cols-1 md:grid-cols-12 gap-y-10 md:gap-x-10 lg:gap-x-14 pt-10 border-t border-cream/15', visible && 'is-visible']"
-            style="transition-delay: 120ms"
+            :class="['editorial-reveal grid grid-cols-1 md:grid-cols-12 gap-y-12 md:gap-x-12 lg:gap-x-16 pt-10 border-t border-cream/15', visible && 'is-visible']"
+            style="transition-delay: 80ms"
           >
-            <div class="md:col-span-7 space-y-5 text-sm sm:text-[15px] lg:text-base leading-[1.75] text-cream/75">
-              <p>{{ t.about.bioP1 }}</p>
-              <p>{{ t.about.bioP2 }}</p>
-              <p>{{ t.about.bioP3 }}</p>
-              <p>{{ t.about.bioP4 }}</p>
+            <div class="md:col-span-7 space-y-6 max-w-[65ch]">
+              <p class="text-lg sm:text-xl leading-[1.7] text-cream font-normal">
+                {{ t.about.bioP1 }}
+              </p>
+              <div class="space-y-5 text-[15px] sm:text-base leading-[1.85] text-cream-soft">
+                <p>{{ t.about.bioP2 }}</p>
+                <p>{{ t.about.bioP3 }}</p>
+              </div>
             </div>
 
-            <div class="md:col-span-5 flex flex-col justify-between gap-8">
-              <!-- 3D Tiltable Editorial Portrait with Studio Glare & Viewfinder Corners -->
+            <div class="md:col-span-5 flex flex-col justify-between gap-10">
+              <!-- 3D Tiltable Editorial Portrait -->
               <div
                 class="portrait-wrap group"
-                @pointermove="onTiltMove($event, 10)"
+                @pointermove="onTiltMove($event, 9)"
                 @pointerleave="onTiltLeave"
               >
-                <figure class="portrait-card tilt-surface relative overflow-hidden bg-[#141414] border border-cream/15">
+                <figure class="portrait-card tilt-surface relative overflow-hidden bg-panel border border-cream/15">
                   <img
                     :src="`${baseUrl}profile.jpg`"
                     alt="SynOrigin portrait"
-                    class="portrait-img w-full aspect-[4/4.6] object-cover grayscale contrast-125 brightness-90"
+                    class="portrait-img w-full aspect-[4/4.5] object-cover grayscale contrast-115 brightness-95"
                   />
-                  <!-- Cursor Glare -->
                   <div aria-hidden="true" class="portrait-glare" />
-                  <!-- Subtle Editorial Viewfinder Frame -->
-                  <span aria-hidden="true" class="pointer-events-none absolute top-3 left-3 h-3 w-3 border-t border-l border-cream/40 transition-all duration-300 group-hover:top-2.5 group-hover:left-2.5 group-hover:border-cream" />
-                  <span aria-hidden="true" class="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-cream/40 transition-all duration-300 group-hover:bottom-2.5 group-hover:right-2.5 group-hover:border-cream" />
-                  <figcaption class="pointer-events-none absolute bottom-3 left-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-cream/65 bg-[#0a0a0a]/60 backdrop-blur-xs px-2 py-0.5 border border-cream/15">
+                  <figcaption class="pointer-events-none absolute bottom-3 left-3.5 font-mono text-xs text-cream bg-[#0a0a0a]/75 backdrop-blur-xs px-2.5 py-1 border border-cream/20">
                     SYN // 2026
                   </figcaption>
                 </figure>
               </div>
 
-              <!-- Interactive Current Focus -->
-              <div class="border-t border-cream/15 pt-5">
-                <p class="text-xs uppercase tracking-[0.2em] text-cream/50 mb-4">
+              <!-- Clean Numbered Current Focus -->
+              <div class="border-t border-cream/15 pt-6">
+                <h3 class="text-sm font-medium text-cream mb-4">
                   {{ t.about.focusHeading }}
-                </p>
-                <ul class="space-y-1.5 text-sm">
+                </h3>
+                <ul class="space-y-2 text-[15px]">
                   <li
                     v-for="(item, idx) in t.about.focusItems"
                     :key="item"
                     @pointerenter="activeFocusIdx = idx"
-                    class="group flex items-center gap-3 py-1.5 px-2 -mx-2 transition-colors duration-200 cursor-default"
-                    :class="activeFocusIdx === idx ? 'bg-cream/[0.05] text-cream' : 'text-cream/65 hover:text-cream'"
+                    class="flex items-baseline gap-3.5 py-2 px-3 -mx-3 transition-colors duration-200 cursor-default"
+                    :class="activeFocusIdx === idx ? 'bg-cream/[0.06] text-cream' : 'text-cream-soft hover:text-cream'"
                   >
-                    <span
-                      class="inline-block h-[1.5px] transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                      :class="activeFocusIdx === idx ? 'w-5 bg-cream' : 'w-2.5 bg-cream/35'"
-                    />
+                    <span class="font-mono text-xs text-cream-muted shrink-0">0{{ idx + 1 }}</span>
                     <span>{{ item }}</span>
                   </li>
                 </ul>
-                <p class="mt-5 font-mono text-[11px] text-cream/45 tracking-wide">
+                <p class="mt-5 text-xs text-cream-muted">
                   {{ t.about.focusNote }}
                 </p>
               </div>
             </div>
           </div>
 
-          <!-- Desktop 2-Column Editorial Spread: Interactive Timeline & Education -->
+          <!-- 2-Column Spread: Timeline & Education -->
           <div
-            :class="['editorial-reveal grid grid-cols-1 xl:grid-cols-12 gap-y-16 xl:gap-x-12 pt-10 border-t border-cream/15', visible && 'is-visible']"
-            style="transition-delay: 180ms"
+            :class="['editorial-reveal grid grid-cols-1 xl:grid-cols-12 gap-y-16 xl:gap-x-14 pt-12 border-t border-cream/15', visible && 'is-visible']"
+            style="transition-delay: 140ms"
           >
-            <!-- Timeline Index with Animated Spine Nodes -->
-            <div class="xl:col-span-6">
-              <p class="text-xs uppercase tracking-[0.2em] text-cream/50 mb-6">
+            <!-- Timeline -->
+            <div class="xl:col-span-6 space-y-6">
+              <h3 class="text-base font-medium text-cream">
                 {{ t.about.timelineHeading }}
-              </p>
+              </h3>
 
-              <ol class="relative border-t border-cream/15">
+              <ol class="border-t border-cream/15 divide-y divide-cream/12">
                 <li
-                  v-for="(item, idx) in timeline"
+                  v-for="item in timeline"
                   :key="item.year"
                   @pointermove="onSpotlightMove"
-                  class="spot-surface group relative grid grid-cols-1 sm:grid-cols-12 gap-y-1.5 sm:gap-x-5 py-4 px-3 -mx-3 border-b border-cream/15 transition-colors duration-250"
-                  :style="{ transitionDelay: `${Math.min(idx, 5) * 40}ms` }"
+                  class="spot-surface group py-5 px-3 -mx-3 grid grid-cols-1 sm:grid-cols-12 gap-y-2 sm:gap-x-5 items-baseline"
                 >
-                  <div class="sm:col-span-4 flex items-center gap-2.5 pt-0.5">
-                    <span class="timeline-dot inline-block h-1.5 w-1.5 rounded-full bg-cream/30 transition-all duration-250 group-hover:bg-cream group-hover:scale-150 shrink-0" />
-                    <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-cream/55 transition-colors group-hover:text-cream">
+                  <div class="relative z-10 sm:col-span-4 flex items-center gap-2.5">
+                    <span class="inline-block h-1.5 w-1.5 rounded-full bg-cream/40 transition-all duration-200 group-hover:bg-cream group-hover:scale-125 shrink-0" />
+                    <span class="font-mono text-xs font-medium text-cream">
                       {{ item.year }}
                     </span>
                   </div>
-                  <p class="sm:col-span-8 text-sm leading-relaxed text-cream/80 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:text-cream">
+                  <p class="relative z-10 sm:col-span-8 text-sm sm:text-[15px] leading-[1.7] text-cream-soft group-hover:text-cream transition-colors">
                     {{ item.event }}
                   </p>
                 </li>
               </ol>
             </div>
 
-            <!-- Education Index with Spotlight Cards -->
-            <div class="xl:col-span-6">
-              <p class="text-xs uppercase tracking-[0.2em] text-cream/50 mb-6">
+            <!-- Education -->
+            <div class="xl:col-span-6 space-y-6">
+              <h3 class="text-base font-medium text-cream">
                 {{ t.about.educationHeading }}
-              </p>
+              </h3>
 
-              <div class="border-t border-cream/15">
+              <div class="border-t border-cream/15 divide-y divide-cream/12">
                 <article
                   v-for="edu in education"
                   :key="edu.school"
                   @pointermove="onSpotlightMove"
-                  class="spot-surface group py-5 px-3 -mx-3 border-b border-cream/15 space-y-2 transition-colors duration-250"
+                  class="spot-surface group py-6 px-3 -mx-3 space-y-2.5"
                 >
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-cream/50">
+                  <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono text-xs text-cream-muted">
                       {{ edu.period }} · {{ edu.level }}
                     </span>
                     <span
                       v-if="edu.current"
-                      class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-cream border border-cream/30 px-2 py-0.5"
+                      class="inline-flex items-center gap-2 font-mono text-xs text-cream bg-cream/[0.08] border border-cream/30 px-2.5 py-0.5"
                     >
                       <span class="relative flex h-1.5 w-1.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cream opacity-60" />
@@ -258,13 +252,13 @@ const education = computed(() => [
                     </span>
                   </div>
 
-                  <h3 class="text-lg font-normal text-cream leading-snug transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
+                  <h4 class="relative z-10 text-lg font-medium text-cream leading-snug">
                     {{ edu.school }}
-                  </h3>
-                  <p class="text-sm text-cream/80">
+                  </h4>
+                  <p class="relative z-10 text-sm font-medium text-cream/90">
                     {{ edu.major }}
                   </p>
-                  <p class="text-sm leading-relaxed text-cream/60">
+                  <p class="relative z-10 text-sm sm:text-[15px] leading-[1.7] text-cream-soft">
                     {{ edu.description }}
                   </p>
                 </article>
@@ -284,31 +278,31 @@ const education = computed(() => [
     rotateX(var(--tilt-rx, 0deg))
     rotateY(var(--tilt-ry, 0deg));
   transform-style: preserve-3d;
-  transition: transform 750ms var(--ease-smooth-out),
+  transition: transform 700ms var(--ease-smooth-out),
               border-color var(--duration-fast) ease,
               box-shadow var(--duration-medium) ease;
   will-change: transform;
 }
 
 .portrait-card.tilt-surface.is-tilting {
-  transition: transform 280ms var(--ease-smooth-out),
+  transition: transform 260ms var(--ease-smooth-out),
               border-color var(--duration-fast) ease,
               box-shadow var(--duration-medium) ease;
 }
 
 .portrait-wrap.is-hover .portrait-card {
-  border-color: rgba(239, 238, 233, 0.5);
-  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.6);
+  border-color: rgba(245, 244, 239, 0.45);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
 .portrait-img {
   transition: transform 600ms var(--ease-smooth-out),
-              filter 500ms var(--ease-smooth-out);
+              filter 450ms var(--ease-smooth-out);
 }
 
 .portrait-wrap.is-hover .portrait-img {
-  transform: scale(1.035);
-  filter: grayscale(15%) contrast(1.08) brightness(0.98);
+  transform: scale(1.03);
+  filter: grayscale(15%) contrast(1.05) brightness(1);
 }
 
 .portrait-glare {
@@ -318,9 +312,9 @@ const education = computed(() => [
   opacity: 0;
   mix-blend-mode: screen;
   background: radial-gradient(
-    circle 180px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
-    rgba(239, 238, 233, 0.24),
-    rgba(239, 238, 233, 0) 75%
+    circle 190px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+    rgba(245, 244, 239, 0.22),
+    rgba(245, 244, 239, 0) 75%
   );
   transition: opacity var(--duration-fast) var(--ease-smooth-out);
 }

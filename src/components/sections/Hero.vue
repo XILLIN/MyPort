@@ -2,6 +2,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { X, ArrowDown } from 'lucide-vue-next'
 import { useI18n } from '../../composables/useI18n'
+import HeroTechBackdrop from '../HeroTechBackdrop.vue'
 
 const { t, lang, setLang } = useI18n()
 
@@ -97,6 +98,9 @@ function toggleLanguage() {
       class="anim-fade-in pointer-events-none absolute inset-0 select-none"
       style="background: radial-gradient(ellipse 68% 72% at 50% 42%, #1f1e1c 0%, #10100f 54%, #0a0a0a 100%)"
     />
+
+    <!-- Layer 2: CFX / GTA V / FiveM Coding Backdrop & Infinite Running Tech Icons -->
+    <HeroTechBackdrop :pointer-x="pointerX" :pointer-y="pointerY" />
 
     <!-- Layer 6: Ghostly Monochrome FiveM Character Silhouettes behind Portrait -->
     <div
@@ -201,48 +205,54 @@ function toggleLanguage() {
       </div>
     </div>
 
+    <!-- Subtle top fade so header chrome stays razor-sharp -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 z-[28] h-32 bg-gradient-to-b from-[#0a0a0a]/85 via-[#0a0a0a]/40 to-transparent"
+    />
+
     <!-- Subtle bottom fade so cream rule & footer copy stay razor-sharp -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 bottom-0 z-[28] h-40 sm:h-48 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent"
+      class="pointer-events-none absolute inset-x-0 bottom-0 z-[28] h-44 sm:h-48 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent"
     />
 
     <!-- Layer 30: Horizontal cream rule above footer (aligned with editorial-shell) -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-[5.5rem] sm:bottom-[6.5rem] lg:bottom-[6.75rem] z-30">
+    <div class="pointer-events-none absolute inset-x-0 bottom-[5.75rem] sm:bottom-[6.75rem] lg:bottom-[7rem] z-30">
       <div class="editorial-shell">
         <div class="anim-line h-0.5 w-full bg-cream" style="animation-delay: 1200ms" />
       </div>
     </div>
 
     <!-- Layer 30: Header chrome -->
-    <header class="absolute inset-x-0 top-0 z-30 pt-6 sm:pt-8 lg:pt-10">
+    <header class="absolute inset-x-0 top-0 z-30 pt-6 sm:pt-8 lg:pt-9">
       <div class="editorial-shell flex items-start justify-between">
         <!-- Top-left Brand -->
         <div class="anim-fade-up flex flex-col gap-1" style="animation-delay: 800ms">
           <a
             href="#hero"
             @click.prevent="navigateTo('hero')"
-            class="font-hn text-lg lg:text-xl tracking-wide text-cream transition-opacity duration-300 hover:opacity-60"
+            class="font-hn text-xl lg:text-[22px] font-medium tracking-tight text-cream transition-opacity duration-200 hover:opacity-70"
           >
             {{ t.brand }}
           </a>
-          <span class="hidden lg:inline font-mono text-[11px] uppercase tracking-[0.18em] text-cream/40">
+          <span class="hidden lg:inline font-mono text-xs text-cream-muted">
             Portfolio · {{ t.year }}
           </span>
         </div>
 
         <!-- Desktop Right Cluster -->
-        <div class="hidden sm:flex items-start gap-12 lg:gap-16 xl:gap-24">
-          <!-- Year & subtle language toggle -->
+        <div class="hidden sm:flex items-start gap-12 lg:gap-16 xl:gap-20">
+          <!-- Year & clear language toggle -->
           <div
-            class="anim-fade-up flex flex-col items-start gap-1.5 text-sm text-cream"
+            class="anim-fade-up flex flex-col items-start gap-2 text-sm text-cream"
             style="animation-delay: 900ms"
           >
-            <span class="font-mono text-xs tracking-[0.14em] text-cream/85">{{ t.year }}</span>
+            <span class="font-mono text-xs text-cream-soft">{{ t.year }}</span>
             <button
               type="button"
               @click="toggleLanguage"
-              class="cursor-pointer font-mono text-[11px] tracking-[0.16em] uppercase text-cream/55 transition-colors duration-300 hover:text-cream"
+              class="cursor-pointer font-mono text-xs px-2.5 py-1 border border-cream/25 text-cream-soft transition-colors duration-200 hover:border-cream hover:text-cream"
               :aria-label="lang === 'en' ? 'Switch to Thai' : 'Switch to English'"
             >
               {{ lang === 'en' ? 'EN / TH' : 'TH / EN' }}
@@ -250,29 +260,29 @@ function toggleLanguage() {
           </div>
 
           <!-- Nav Column -->
-          <nav aria-label="Primary" class="flex flex-col gap-1 text-sm">
+          <nav aria-label="Primary" class="flex flex-col gap-1.5 text-sm font-medium">
             <a
               v-for="(item, i) in navItems"
               :key="item.id"
               :href="`#${item.id}`"
               @click.prevent="navigateTo(item.id)"
-              class="anim-fade-up text-cream/90 transition-all duration-300 hover:text-cream hover:translate-x-1"
-              :style="{ animationDelay: `${1000 + i * 80}ms` }"
+              class="anim-fade-up text-cream-soft transition-all duration-200 hover:text-cream hover:translate-x-1"
+              :style="{ animationDelay: `${1000 + i * 70}ms` }"
             >
               {{ t.nav[item.key] }}
             </a>
           </nav>
 
           <!-- Social Column -->
-          <div class="flex flex-col gap-1 text-sm">
+          <div class="flex flex-col gap-1.5 text-sm font-medium">
             <a
               v-for="(social, i) in socialLinks"
               :key="social.label"
               :href="social.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="anim-fade-up text-cream/90 transition-all duration-300 hover:text-cream hover:translate-x-1"
-              :style="{ animationDelay: `${1150 + i * 80}ms` }"
+              class="anim-fade-up text-cream-soft transition-all duration-200 hover:text-cream hover:translate-x-1"
+              :style="{ animationDelay: `${1120 + i * 70}ms` }"
             >
               {{ social.label }}
             </a>
@@ -308,10 +318,10 @@ function toggleLanguage() {
 
     <!-- Layer 30: Footer copy -->
     <footer
-      class="absolute inset-x-0 bottom-0 z-30 pb-5 sm:pb-7 lg:pb-8 text-xs sm:text-sm leading-relaxed font-hn text-cream"
+      class="absolute inset-x-0 bottom-0 z-30 pb-5 sm:pb-7 lg:pb-8 text-xs sm:text-sm font-medium leading-relaxed font-hn text-cream"
     >
       <div class="editorial-shell flex items-end justify-between gap-6">
-        <div class="anim-fade-up" style="animation-delay: 1400ms">
+        <div class="anim-fade-up space-y-0.5" style="animation-delay: 1400ms">
           <p v-for="line in t.hero.footerLeft" :key="line">{{ line }}</p>
         </div>
 
@@ -319,14 +329,14 @@ function toggleLanguage() {
         <button
           type="button"
           @click="navigateTo('about')"
-          class="anim-fade-up hidden lg:inline-flex items-center gap-2 cursor-pointer font-mono text-[11px] uppercase tracking-[0.22em] text-cream/50 transition-colors duration-300 hover:text-cream pb-1"
+          class="anim-fade-up hidden lg:inline-flex items-center gap-2 cursor-pointer font-mono text-xs uppercase tracking-[0.18em] text-cream-soft transition-colors duration-200 hover:text-cream pb-1"
           style="animation-delay: 1480ms"
         >
           <span>Scroll</span>
-          <ArrowDown :size="13" :stroke-width="1.5" />
+          <ArrowDown :size="14" :stroke-width="1.6" />
         </button>
 
-        <div class="anim-fade-up text-right" style="animation-delay: 1550ms">
+        <div class="anim-fade-up text-right space-y-0.5" style="animation-delay: 1550ms">
           <p v-for="line in t.hero.footerRight" :key="line">{{ line }}</p>
         </div>
       </div>
