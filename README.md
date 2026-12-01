@@ -32,7 +32,7 @@
 ## 📂 Project Structure
 
 ```text
-MyPort/
+myport/
 ├── public/
 │   ├── certificates/          # Place your certificate files (.pdf, .jpg, .png)
 │   ├── favicon.svg
@@ -78,8 +78,8 @@ MyPort/
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/XILLIN/MyPort.git
-cd MyPort
+git clone https://github.com/XILLIN/myport.git
+cd myport
 npm install
 ```
 

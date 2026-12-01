@@ -303,8 +303,8 @@ const projectFolders = computed(() => [
               'Live GitHub commit history explorer across repositories with 15-min cache & snapshot fallback',
               'Full bilingual EN / TH i18n with GitHub Pages production deployment workflow',
             ],
-        github: 'https://github.com/XILLIN/MyPort',
-        live: 'https://xillin.github.io/MyPort/',
+        github: 'https://github.com/XILLIN/myport',
+        live: 'https://xillin.github.io/myport/',
         liveLabel: isTh.value ? 'ดูเว็บไซต์' : 'Live Site',
       },
       {
